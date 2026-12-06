@@ -10,9 +10,10 @@ namespace AnoMech.Scenarios.Top.P5Omega;
 
 public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
 {
-    public string Name => "Standard";
+    public virtual string Name => "Standard";
+    public virtual string? Group => "NA";
 
-    private TopP5OmegaState state = null!;
+    protected TopP5OmegaState state = null!;
 
     private RoleList? helloWorld1;
 
@@ -24,13 +25,13 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
         ai.Move(0f, InitialPositions);
         ai.Move(20f, Dodge(0), arrivalTime: 24f);
         ai.Move(24f, Dodge(1), arrivalTime: 28f);
-        ai.Automarker(28f, () => HelloWorldMarkers(helloWorld1?.List));
+        ai.Automarker(28f, () => HelloWorldMarkers(helloWorld1?.List, 1));
         ai.Move(32f, HelloWorld1Pos, jitter: 0.1f, arrivalTime: 41f);
         // state.HelloWorld2 is resolved host-only by TopP5OmegaScenario (see its own doc
         // comment) and broadcast, not rolled here -- this Ai runs identically for the host's
         // bots and a peer's own replay, and a live status read + shuffle would let the two
         // diverge on who stands where.
-        ai.Automarker(47f, () => HelloWorldMarkers(state.HelloWorld2));
+        ai.Automarker(47f, () => HelloWorldMarkers(state.HelloWorld2, 2));
         ai.Move(48f, GatherMiddle, jitter: 0f);
         ai.Move(53f, HelloWorld2Pos, arrivalTime: 57f);
         ai.Move(62f, InitialPositions);
@@ -60,7 +61,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
                            );
     }
 
-    private Dictionary<PartyRole, Sign> HelloWorldMarkers(IReadOnlyList<PartyRole>? list)
+    protected virtual Dictionary<PartyRole, Sign> HelloWorldMarkers(IReadOnlyList<PartyRole>? list, int round)
     {
         if (list == null) return [];
         return new Dictionary<PartyRole, Sign>() {
@@ -150,7 +151,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
         move.MultiplyX(state.MonitorSide.Mul);
     }
 
-    private RoleList solveHelloWorld1(SimParty party)
+    protected virtual RoleList solveHelloWorld1(SimParty party)
     {
         var jumpTargets = state.HelloWorld1JumpOrder;
         return new RoleList(party,
