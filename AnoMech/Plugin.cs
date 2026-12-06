@@ -42,8 +42,8 @@ public sealed class Plugin : IAsyncDalamudPlugin
     [PluginService] internal static ICondition Condition { get; private set; } = null!;
     [PluginService] internal static IGameConfig GameConfig { get; private set; } = null!;
 
-    private const string CommandName = "/anomech";
-    private const string CommandAlias = "/ano";
+    private const string CommandName = "/anomechtw";
+    private const string CommandAlias = "/anotw";
     private bool commandsRegistered;
 
     internal static Configuration Config { get; private set; } = null!;
@@ -103,11 +103,11 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
             CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
             {
-                HelpMessage = "Open AnoMech. Subcommands: config, mp, start, reset, leave"
+                HelpMessage = "Open AnoMech (Rag1995 fork). Subcommands: config, mp, start, reset, leave"
             });
             CommandManager.AddHandler(CommandAlias, new CommandInfo(OnCommand)
             {
-                HelpMessage = "Alias for /anomech"
+                HelpMessage = "Alias for /anomechtw"
             });
             commandsRegistered = true;
 
