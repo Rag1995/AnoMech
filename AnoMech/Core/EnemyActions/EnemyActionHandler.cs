@@ -62,13 +62,12 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
         var delivery = new Delivery();
         var resolveAt = castTime + action.Timing.ResolveSnapshotOffset;
         var releaseAt = action.Cast.CastSecondsOverride is { } bar ? bar + CastSpec.ActionEffectOffset : sheetCastTime;
-        if (action.Effects.Count > 0)
-            Schedule(resolveAt, () =>
-            {
-                if (handle.IsCancelled) return;
-                if (casting == handle) casting = null;
-                Resolve(action, target, at.Originator, location, delivery, MathF.Max(0f, releaseAt - resolveAt));
-            });
+        Schedule(resolveAt, () =>
+        {
+            if (handle.IsCancelled) return;
+            if (casting == handle) casting = null;
+            Resolve(action, target, at.Originator, location, delivery, MathF.Max(0f, releaseAt - resolveAt));
+        });
         Schedule(releaseAt, () =>
         {
             if (releasing == handle) releasing = null;
@@ -114,17 +113,21 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
                 caster.Face(target.Position);
         }
         var outcomes = delivery.Outcomes
-            .Where(o => o.Damage is not null || o.Push is not null || o.Dodged || o.StatusGains.Count > 0 || o.StatusLosses.Count > 0).ToList();
+            .Where(o => o.Damage is not null || o.Instakilled || o.Push is not null || o.Dodged || o.StatusGains.Count > 0 || o.StatusLosses.Count > 0).ToList();
         var listed = new List<SimCharacter>();
         // Retail lists the caster, with nothing done to it, of a single-target action aimed at itself
-        // and of a ground circle; a single-target action aimed at a ground point lists no one.
+        // and of a ground circle; a single-target action aimed at a ground point lists no one. A
+        // character it's aimed at is listed only if the area caught them: not a donut's holder, nor
+        // one AreaSpec.AdjustTargets leaves out.
         var castType = action.Area.CastTypeOverride ?? Natives.Data.Action(id)?.CastType;
         if (castType is CastType.SingleTarget && castTarget is not null) listed.Add(target ?? caster);
         else if (castType is CastType.GroundCircle) listed.Add(caster);
-        else if (target is not null) listed.Add(target);
+        else if (target is not null && delivery.Hits?.Contains(target) != false) listed.Add(target);
         // The caster is listed only as the cast's target; what the action does to its state rides on
         // whoever comes first.
         listed.AddRange(outcomes.Select(o => o.Target).Where(t => t != caster));
+        // Everyone else the area caught, with nothing done to them: the marker alone.
+        listed.AddRange((delivery.Hits ?? []).Where(t => t != caster));
         var targets = new List<ActionEffectTarget>();
         var confirmations = new List<(SimCharacter Target, byte Index)>();
         var statusConfirmations = new List<(SimCharacter Target, byte Index)>();
@@ -136,15 +139,20 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
             var effects = new List<ActionEffectEntry>();
             if (first && delivery.Unknown3D) effects.Add(ActionEffectEntry.Unknown3D());
             // A hit for 0 gets an EffectResult only when the action changes the target's statuses.
-            var statusesChanged = outcome is { StatusGains.Count: > 0 } or { StatusLosses.Count: > 0 };
-            if (outcome?.Damage is { } damage)
+            var statusesChanged = outcome is not null && (outcome.StatusGains.Exists(g => !g.Unchanged) || outcome.StatusLosses.Count > 0);
+            if (outcome?.Instakilled == true)
+            {
+                effects.Add(ActionEffectEntry.Instakill());
+                confirmations.Add((who, (byte)targets.Count));
+            }
+            else if (outcome?.Damage is { } damage)
             {
                 effects.Add(ActionEffectEntry.Damage(damage.Amount, damage.Type.AttackType, damage.Type.Aspect));
                 if (damage.Amount > 0 || statusesChanged) confirmations.Add((who, (byte)targets.Count));
             }
-            // A push that deals nothing still gets a typeless zero hit; an NPC's gets only its
-            // Knockback entry.
-            else if (outcome?.Push is not null && who is ISimPartyMember)
+            // A knockback that deals nothing still gets a typeless zero hit; an NPC's gets only its
+            // Knockback entry, and a push without a Knockback row lists the target with nothing.
+            else if (outcome?.Push is { KnockbackRow: not null } && who is ISimPartyMember)
             {
                 effects.Add(ActionEffectEntry.Damage(0, 0, 0));
                 if (statusesChanged) confirmations.Add((who, (byte)targets.Count));
@@ -153,8 +161,10 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
                 effects.Add(ActionEffectEntry.Dodge());
             foreach (var (statusId, param) in outcome?.StatusLosses ?? [])
                 effects.Add(ActionEffectEntry.StatusLoss(statusId, param));
-            foreach (var (statusId, param, amplitude) in outcome?.StatusGains.Take(MaxEffectsPerTarget - 3) ?? [])
-                effects.Add(ActionEffectEntry.StatusGain(statusId, param, amplitude));
+            foreach (var (statusId, param, amplitude, unchanged) in outcome?.StatusGains.Take(MaxEffectsPerTarget - 3) ?? [])
+                effects.Add(unchanged
+                    ? ActionEffectEntry.StatusRefresh(statusId, param, amplitude)
+                    : ActionEffectEntry.StatusGain(statusId, param, amplitude));
             if (outcome?.Push?.KnockbackRow is { } row)
                 effects.Add(ActionEffectEntry.Knockback(row));
             if (first) effects.AddRange(delivery.CasterStates.Select(c => c.Entry));
@@ -184,10 +194,7 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
             ? (target is { } aimed && aimed.IsAlive() ? [aimed] : [])
             : AreaHits(action, origin, origin.Position == caster.Position ? caster.HitboxRadius : 0f, party)
                 .Where(h => h != caster).ToList();
-        if (action.Area.ExcludeOriginator && originator is not null)
-            hits = hits.Where(h => h != originator).ToList();
-        if (action.Area.AdjustTargets is { } adjust) hits = adjust(ctx, hits);
-        ctx.Hits = hits;
+        if (action.Area.AdjustTargets is { } adjust) hits = adjust.Adjust(ctx, hits);
         if (!IsSingleTarget(action))
             ctx.NpcHits = NpcAreaHits(action, origin, origin.Position == caster.Position ? caster.HitboxRadius : 0f);
         DiagnosticLog.Info(
@@ -198,19 +205,20 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
             effect.Apply(ctx, hits);
         world.SimEvents.Raise(new ActionResolved(action, caster, origin, hits, ctx.NpcHits, hits.Where(ctx.IsKilled).ToList(), releaseDelay));
 
+        delivery.Hits = hits;
         delivery.Outcomes = ctx.Outcomes;
         delivery.CasterStates = ctx.CasterStates;
         delivery.Unknown3D = ctx.Unknown3D;
-        foreach (var (status, revealAt) in ctx.HiddenStatuses)
-            Schedule(revealAt, status.Reveal);
-        foreach (var (who, statusId, inActionEffect) in ctx.ImpactRemovals)
+        foreach (var (status, revealAt, announceGain) in ctx.HiddenStatuses)
+            Schedule(revealAt, () => status.Reveal(announceGain));
+        foreach (var (who, statusId, announceLoss, listed) in ctx.ImpactRemovals)
             Schedule(action.Timing.ImpactDelay, () =>
             {
-                if (who.IsAlive()) who.FindStatus(statusId)?.Despawn(announceLoss: !inActionEffect);
+                if (who.IsAlive()) who.FindStatus(statusId)?.Despawn(announceLoss, listed);
             });
         // After the statuses it confirms, ahead of the deaths it shares a time with, so the killing
         // hit lands on a living target.
-        if (ctx.Outcomes.Any(o => o.Damage is not null || o.ChangedSlots.Count > 0) || ctx.CasterStates.Count > 0)
+        if (ctx.Outcomes.Any(o => o.Damage is not null || o.Instakilled || o.ChangedSlots.Count > 0) || ctx.CasterStates.Count > 0)
             Schedule(action.Timing.ImpactDelay, () => Impact(delivery));
         foreach (var outcome in ctx.Outcomes)
         {
@@ -267,8 +275,9 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
         => action is null ? hit : hit is null ? action : $"{action}; {hit}";
 
     // The EffectResults that make the client apply a target's entries, flytext included: the full
-    // one, with its status slots, for a character outside the party whose statuses changed. Then the
-    // caster's state changes. An impact due before the ActionEffect went out waits for it.
+    // one, with its status slots, for a target whose statuses changed; outside the party it is all
+    // that shows them. Then the caster's state changes. An impact due before the ActionEffect went
+    // out waits for it.
     private void Impact(Delivery delivery)
     {
         delivery.ImpactDue = delivery.Sequence == 0;
@@ -298,6 +307,8 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
     private sealed class Delivery
     {
         public IReadOnlyCollection<EnemyActionContext.TargetOutcome> Outcomes = [];
+        // Null while unresolved: a snapshot after the ActionEffect.
+        public IReadOnlyList<SimCharacter>? Hits;
         public IReadOnlyList<(ActionEffectEntry Entry, Action<SimCharacter> Apply)> CasterStates = [];
         public bool Unknown3D;
         public uint Sequence;

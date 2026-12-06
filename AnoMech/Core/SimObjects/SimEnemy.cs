@@ -7,6 +7,7 @@ using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 
 namespace AnoMech.Core.SimObjects;
@@ -332,8 +333,9 @@ public sealed class SimEnemy : SimNpc
     // False during the async model-load window where DrawObject is still null.
     private bool IsEngineVisible() => Proxy?.IsDrawObjectVisible ?? false;
 
-    // A purely visual cast: just the action's bar and animation, hitting no one. For an action that
-    // has effects or needs more configuration, define an EnemyAction and use the overload taking it.
+    // A purely visual cast: the action's bar and animation, listing whoever its area catches with
+    // nothing done to them. For an action that has effects or needs more configuration, define an
+    // EnemyAction and use the overload taking it.
     public void Cast(uint actionId, CastTarget target = default, float animationLock = 0.6f, byte animationVariation = 0) =>
         actions.Start(new EnemyAction(actionId) { Cast = new() { AnimationLock = animationLock } }, target, animationVariation);
 
@@ -342,13 +344,18 @@ public sealed class SimEnemy : SimNpc
     public void Cast(EnemyAction action, CastTarget target = default, byte animationVariation = 0) =>
         actions.Start(action, target, animationVariation);
 
-    // The BNpcName row its pooled helpers are shown under where retail follows a form it took rather
-    // than its spawn name (TOP's Omega-M in its Omega-F form); null = its spawn NameId.
-    public uint? HelperName { get; set; }
+    // The BNpcName row its pooled helpers and its battle talk are shown under: that of the form it is in
+    // (a Transfiguration status's Transformation row), else its spawn NameId. A form an ActionEffect
+    // gave counts from its impact, when it shows, not from the ActionEffect.
+    internal uint FormName =>
+        ActiveStatuses
+            .Where(s => !s.Hidden && Natives.Data.Status(s.StatusId) is { Transfiguration: true })
+            .Select(s => Natives.Data.Transformation(s.StatusParam)?.BNpcName ?? 0)
+            .FirstOrDefault(name => name != 0, SpawnConfig.NameId);
 
     // The action cast by one of the zone's pooled helpers acting for this enemy, standing at `at`:
     // by default on the originator, else this enemy's placement. The originator is the player the
-    // action comes out of (EnemyActionContext.Originator, AreaSpec.ExcludeOriginator). A dead or
+    // action comes out of (EnemyActionContext.Originator, Targets.ExceptOriginator). A dead or
     // despawned enemy still casts, unlinked.
     public void CastFromHelper(EnemyAction action, CastTarget target = default, Placement? at = null, byte animationVariation = 0,
         SimCharacter? originator = null) =>
@@ -357,11 +364,9 @@ public sealed class SimEnemy : SimNpc
     public void CastFromHelper(uint actionId, CastTarget target = default, Placement? at = null, float animationLock = 0.6f) =>
         CastFromHelper(new EnemyAction(actionId) { Cast = new() { AnimationLock = animationLock } }, target, at);
 
-    // A line (InstanceContentTextData textId) this enemy says. Retail names the speaker after the
-    // form it is in, which can differ from its spawn NameId (TOP's Omega in its Omega-F form):
-    // shownAs is that BNpcName.
-    public void BattleTalk(uint textId, uint durationMs, uint? shownAs = null) =>
-        world.Map.BattleTalk(shownAs ?? SpawnConfig.NameId, textId, durationMs, EntityId);
+    // A line (InstanceContentTextData textId) this enemy says.
+    public void BattleTalk(uint textId, uint durationMs) =>
+        world.Map.BattleTalk(FormName, textId, durationMs, EntityId);
 
     // Interrupts the cast still on its bar: neither its effect nor its mechanics go out.
     public void CancelCast(CastCancelReason reason)
@@ -391,15 +396,19 @@ public sealed class SimEnemy : SimNpc
     }
 
     // Only for DefeatCasterEffect. The enemy dies by its own action (a self-destruct): it goes
-    // down as the action lands and plays its death animation once the action's lock ends.
+    // down as the action lands, but other actions still hit it and it stays in the enemy list until
+    // its death animation, once the action's lock ends.
     internal void DefeatByOwnAction(EnemyAction action)
     {
         if (Dead) return;
         actions.CancelCast(CastCancelReason.Cancelled);
-        MarkDead();
+        StopMoving();
         ActorControl.SetMode(CharacterModes.Dead, 2);
         var animationDelay = action.Cast.AnimationLock;
-        events.Add(animationDelay, PlayDeath);
+        events.Add(animationDelay, () =>
+        {
+            if (MarkDead()) PlayDeath();
+        });
         ScheduleCorpse(animationDelay, DefaultCorpseFadeDelay);
     }
 

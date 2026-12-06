@@ -1,7 +1,7 @@
-using System.Linq;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Native.Interfaces;
 using static AnoMech.Core.EnemyActions.EnemyActionEffects;
+using static AnoMech.Core.EnemyActions.Targets;
 using static AnoMech.Core.EnemyActions.Severity;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 
@@ -10,8 +10,7 @@ namespace AnoMech.Scenarios.Uwu;
 public static class UwuActions
 {
 
-    private static readonly AreaSpec SparesGaoled = new() { AdjustTargets = (_, hits) =>
-        hits.Where(h => !h.HasStatus(StatusId.Fetters)).ToList() };
+    private static readonly AreaSpec SparesGaoled = new() { AdjustTargets = NotHavingStatus(StatusId.Fetters) };
 
     // TODO: find proper delay and knockbackId; a push until the row is known
     private static readonly IEnemyActionEffect LandslideKnockback = Push(distance: 30, speed: 50, pushDelay: 0.7f);
@@ -31,6 +30,13 @@ public static class UwuActions
         Area = SparesGaoled,
         Effects = [Damage(Lethal)],
         Timing = new() { ImpactDelay = 1.1f },
+    };
+
+    // Titan's own row, on top of the front helper line: it lists whoever is in it but never hurts them.
+    public static readonly EnemyAction LandslideTitanNormal = new(ActionId.LandslideTitanNormal)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Area = SparesGaoled,
     };
 
     public static readonly EnemyAction LandslideLine = Landslide(ActionId.LandslideLine, 2.1f);
@@ -181,7 +187,7 @@ public static class UwuActions
         Area = new() { CastTypeOverride = CastType.Cone2 },
         Effects = [
             Damage(split: Distribution.WildCharge(front: 1, frontHit: new Hit(VulnerableTo(StatusId.MistralSongVuln), TankBuster))),
-            OnFront(1, ApplyStatus(StatusId.MistralSongVuln, 1f)),
+            On(Front(1), ApplyStatus(StatusId.MistralSongVuln, 1f)),
         ],
         Timing = new() { ImpactDelay = 0.4f },
     };
@@ -198,6 +204,7 @@ public static class UwuActions
         Effects = [
             Damage(ProtectedBy(StatusId.ThermalLow), Lethal),
             RemoveStatus(StatusId.ThermalLow, atImpact: true, inActionEffect: false),
+            ApplyStatus(StatusId.ThermalHigh, 3f, atImpact: true),
         ],
         Timing = new() { ImpactDelay = 0.99f },
     };
@@ -256,7 +263,7 @@ public static class UwuActions
     public static readonly EnemyAction SearingWind = new(ActionId.SearingWind)
     {
         Cast = new() { AnimationLock = 0.6f },
-        Area = new() { CastTypeOverride = CastType.Circle, ExcludeOriginator = true },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = ExceptOriginator },
         Effects = [Damage(Lethal)],
         Timing = new() { ImpactDelay = 0.31f },
     };
@@ -266,6 +273,12 @@ public static class UwuActions
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(Lethal)],
         Timing = new() { ImpactDelay = 0.67f },
+    };
+
+    public static readonly EnemyAction InfernalFetters = new(ActionId.InfernalFetters)
+    {
+        Effects = [Damage()],
+        Timing = new() { ImpactDelay = 0.30f },
     };
 
     public static readonly EnemyAction CrimsonCycloneAwaken = new(ActionId.CrimsonCycloneAwaken)
@@ -281,7 +294,7 @@ public static class UwuActions
         Cast = new() { AnimationLock = 2.1f, FaceTarget = false },
         Effects = [
             Damage(split: Distribution.Stack(6)), 
-            ApplyStatus(StatusId.AccursedFlame, 3f)
+            ApplyStatus(StatusId.AccursedFlame, 3f, inActionEffect: false)
         ],
         Timing = new() { ImpactDelay = 0.93f },
     };
@@ -320,12 +333,14 @@ public static class UwuActions
         Timing = new() { ImpactDelay = 0.6f },
     };
 
+    private static readonly IEnemyActionEffect DamageGaols = OnNpcs(BNpcBaseId.GraniteGaol, Damage());
+
     // The gaol dies by its own Freefire.
     public static readonly EnemyAction Freefire = new(ActionId.Freefire)
     {
         Cast = new() { AnimationLock = 1.1f },
         Area = SparesGaoled,
-        Effects = [Damage(Lethal), DefeatCaster()],
+        Effects = [Damage(Lethal), DamageGaols, DefeatCaster()],
         Timing = new() { ImpactDelay = 0.62f },
     };
 
@@ -362,7 +377,7 @@ public static class UwuActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Area = SparesGaoled,
-        Effects = [Damage(Lethal)],
+        Effects = [Damage(Lethal), DamageGaols],
         Timing = new() { ImpactDelay = 0.60f },
     };
 

@@ -4,6 +4,7 @@ using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using static AnoMech.Core.EnemyActions.Distribution;
 using static AnoMech.Core.EnemyActions.EnemyActionEffects;
+using static AnoMech.Core.EnemyActions.Targets;
 using static AnoMech.Core.EnemyActions.Severity;
 using static AnoMech.Scenarios.Fru.FruConstants;
 
@@ -28,8 +29,8 @@ public static class FruActions
         => ApplyStatus(StatusId.PhysicalVulnerabilityUp, duration, atImpact, amplitude: 3000);
 
     // amplitude UNVERIFIED: assumed the same as the physical one, which retail sends with the same byte.
-    private static IEnemyActionEffect ApplyMagicVuln(float duration, bool atImpact = false)
-        => ApplyStatus(StatusId.MagicVulnerabilityUp, duration, atImpact, amplitude: 3000);
+    private static IEnemyActionEffect ApplyMagicVuln(float duration, bool atImpact = false, bool inActionEffect = true)
+        => ApplyStatus(StatusId.MagicVulnerabilityUp, duration, atImpact, amplitude: 3000, inActionEffect: inActionEffect);
 
     // amplitude UNVERIFIED: retail's byte; resistance downs don't decode like vulns.
     private static IEnemyActionEffect ApplyFireResistanceDown(float duration, bool atImpact = false)
@@ -288,7 +289,7 @@ public static class FruActions
     public static readonly EnemyAction Shadoweye = new(ActionId.Shadoweye)
     {
         Cast = new() { AnimationLock = 1.1f },
-        Area = new() { ExcludeOriginator = true },
+        Area = new() { AdjustTargets = ExceptOriginator },
         Effects = [Gaze(lookAway: true)],
         DeathExplanation = "looked at the gaze",
     };
@@ -327,7 +328,7 @@ public static class FruActions
     public static readonly EnemyAction SpiritTaker = new(ActionId.SpiritTaker)
     {
         Cast = new() { AnimationLock = 2.8f },
-        Effects = [Damage(), OnOthers(Knockback(KnockbackId.SpiritTaker))],
+        Effects = [Damage(), On(ExceptCastTarget, Knockback(KnockbackId.SpiritTaker))],
         Timing = new() { ImpactDelay = 0.88f },
     };
 
@@ -354,6 +355,8 @@ public static class FruActions
 
     // -- P4 --
 
+    private static readonly IEnemyActionEffect DamageFragment = OnNpcs(BNpcBaseId.FragmentOfFate, Damage());
+
     public static readonly EnemyAction AkhRhai = new(ActionId.AkhRhai)
     {
         Cast = new() { AnimationLock = 0.6f },
@@ -364,7 +367,7 @@ public static class FruActions
     public static readonly EnemyAction DarklitDragonsong = new(ActionId.DarklitDragonsong)
     {
         Cast = new() { AnimationLock = 3.1f },
-        Effects = [Damage()],
+        Effects = [Damage(), DamageFragment],
         Timing = new() { ImpactDelay = 1.21f },
     };
 
@@ -383,7 +386,7 @@ public static class FruActions
     private static EnemyAction HallowedWings(uint actionId) => new(actionId)
     {
         Cast = new() { AnimationLock = 3.1f },
-        Effects = [Damage(Lethal)],
+        Effects = [Damage(Lethal), DamageFragment],
         Timing = new() { ImpactDelay = 1.77f },
     };
 
@@ -432,7 +435,7 @@ public static class FruActions
     public static readonly EnemyAction CrystallizeTimeOracle = new(ActionId.CrystallizeTimeOracle)
     {
         Cast = new() { AnimationLock = 4.1f },
-        Effects = [Damage()],
+        Effects = [Damage(), DamageFragment],
         Timing = new() { ImpactDelay = 1.15f },
     };
 
@@ -445,12 +448,12 @@ public static class FruActions
 
     // The Fragment keeps retail's battalion 0, and a friendly caster's ActionEffect plays no
     // animation; a hostile helper on its spot casts this beside the Fragment's own cast to show it.
-    public static readonly EnemyAction EdgeOfOblivionAnimation = EdgeOfOblivion with { Effects = [] };
+    public static readonly EnemyAction EdgeOfOblivionAnimation = EdgeOfOblivion with { Area = new() { AdjustTargets = Nobody }, Effects = [] };
 
     public static readonly EnemyAction Maelstrom = new(ActionId.Maelstrom)
     {
         Cast = new() { AnimationLock = 1.1f },
-        Effects = [Damage(Lethal)],
+        Effects = [Damage(Lethal), DamageFragment],
         Timing = new() { ImpactDelay = 0.93f },
     };
 
@@ -474,28 +477,28 @@ public static class FruActions
     public static readonly EnemyAction DarkAero = new(ActionId.DarkAero)
     {
         Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
-        Effects = [Damage(), ApplyMagicVuln(0.95f), OnOthers(Knockback(KnockbackId.DarkAero, 0.81f))],
+        Effects = [Damage(), ApplyMagicVuln(0.95f), On(ExceptCastTarget, Knockback(KnockbackId.DarkAero, 0.81f))],
         Timing = new() { ImpactDelay = 0.61f },
     };
 
     public static readonly EnemyAction TidalLightFirst = new(ActionId.TidalLightFirst)
     {
         Cast = new() { AnimationLock = 2.1f },
-        Effects = [Damage(Lethal)],
+        Effects = [Damage(Lethal), DamageFragment],
         Timing = new() { ImpactDelay = 0.93f },
     };
 
     public static readonly EnemyAction TidalLightRest = new(ActionId.TidalLightRest)
     {
         Cast = new() { AnimationLock = 2.1f },
-        Effects = [Damage(Lethal)],
+        Effects = [Damage(Lethal), DamageFragment],
         Timing = new() { ImpactDelay = 0.93f },
     };
 
     public static readonly EnemyAction Quietus = new(ActionId.Quietus)
     {
         Cast = new() { AnimationLock = 1.1f },
-        Effects = [Damage()],
+        Effects = [Damage(), DamageFragment],
         Timing = new() { ImpactDelay = 0.62f },
     };
 
@@ -514,12 +517,13 @@ public static class FruActions
         Cast = new() { AnimationLock = 2.1f },
         Effects =
         [
-            OnFront(4, 
+            On(Front(4), 
                     Damage(VulnToMagic, split: WildCharge(front: 1, frontHit: TankBuster)), 
-                    ApplyMagicVuln(6f, atImpact: true)
+                    ApplyMagicVuln(6f, atImpact: true, inActionEffect: false)
             ),
-            OnBehindFront(4, Damage()),
-            Knockback(KnockbackId.HallowedWings, 1.36f, ignoresKbi: false)
+            On(BehindFront(4), Damage()),
+            Knockback(KnockbackId.HallowedWings, 1.36f, ignoresKbi: false),
+            DamageFragment,
         ],
         Timing = new() { ImpactDelay = 1.8f },
     };
@@ -630,7 +634,7 @@ public static class FruActions
         [
             Damage(VulnToMagic.VulnerableTo(resistanceDown), split: Stack(4)),
             ApplyMagicVuln(0.96f),
-            OnNearest(ApplyStatus(resistanceDown, 15.95f, atImpact: true)),
+            On(Front(1), ApplyStatus(resistanceDown, 15.95f, atImpact: true)),
         ],
         Timing = new() { ImpactDelay = 0.95f },
     };

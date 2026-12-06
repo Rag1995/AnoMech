@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Core.EnemyActions;
 
-// Applied to `hits`: those the area caught (EnemyActionContext.Hits), narrowed by any filter
+// Applied to `hits`: those the area caught, after AreaSpec.AdjustTargets, narrowed by any On(...)
 // wrapping the effect. Effects run in list order: one listed after a Damage sees who that damage killed.
 // This model is very rough approximation on what could be happening on server,
 // and is candidate for rework should we want to extend this further.
@@ -39,9 +38,11 @@ public static class EnemyActionEffects
     // only as its low byte in the gain entry and not applied by the sim: a vuln's extra damage taken
     // (+3000 is ×31), Damage Down's change to damage dealt (-90 is ×0.1). Fixed per fight and
     // status, sometimes per action; resistance downs don't map to a multiplier the same way.
+    // inActionEffect: retail lists the gain in the ActionEffect, or (false) announces it with a
+    // separate GainEffect when it shows. Read which off a replay.
     public static IEnemyActionEffect ApplyStatus(ushort statusId, float duration, bool atImpact = false, ushort? statusParam = null,
-        int amplitude = 0)
-        => new ApplyStatusEffect(statusId, duration, atImpact, statusParam, amplitude);
+        int amplitude = 0, bool inActionEffect = true)
+        => new ApplyStatusEffect(statusId, duration, atImpact, statusParam, amplitude, inActionEffect);
 
     // A damage over time's amplitude, which retail works out per target. A byte retail never sends,
     // so a replay comparison can tell it apart.
@@ -93,47 +94,32 @@ public static class EnemyActionEffects
     public static IEnemyActionEffect Gaze(bool lookAway, params IEnemyActionEffect[] onFail)
         => new GazeEffect(lookAway, onFail.Length > 0 ? onFail : [Damage(Severity.Lethal)]);
 
+    // Survivors die at TimingSpec.ImpactDelay with no damage, whatever their mitigation (UCOB and
+    // DSR Twister on whoever walks in): not a Damage severity, since retail sends no hit.
+    public static IEnemyActionEffect Instakill() => new InstakillEffect();
+
     // The caster dies by this action (a self-destruct). Its death animation waits for
     // CastSpec.AnimationLock, so set that from a replay.
     public static IEnemyActionEffect DefeatCaster() => new DefeatCasterEffect();
 
-    // `effect` applied to the caster.
-    public static IEnemyActionEffect OnCaster(params IEnemyActionEffect[] effect)
-        => new FilteredEffect(effect, (ctx, _) => [ctx.Caster]);
-
-    // `effect` applied to the cast's target alone, when the area caught it.
-    public static IEnemyActionEffect OnTarget(params IEnemyActionEffect[] effect)
-        => new FilteredEffect(effect, (ctx, hits) => hits.Where(t => ReferenceEquals(t, ctx.Target)));
-
-    // `effect` applied to everyone hit but the cast's target.
-    public static IEnemyActionEffect OnOthers(params IEnemyActionEffect[] effect)
-        => new FilteredEffect(effect, (ctx, hits) => hits.Where(t => !ReferenceEquals(t, ctx.Target)));
-
-    // `effect` applied to those hit who aren't looking at the caster when it runs.
-    public static IEnemyActionEffect OnNotFacingCaster(params IEnemyActionEffect[] effect)
-        => new FilteredEffect(effect, (ctx, hits) => hits.Where(t => !t.Placement().IsLookingAt(ctx.Caster.Position)));
-
-    // `effect` applied to the one hit nearest the action's origin: a line stack's front bait.
-    public static IEnemyActionEffect OnNearest(params IEnemyActionEffect[] effect)
-        => new FilteredEffect(effect, (ctx, hits) => hits.OrderBy(t => Vector3.DistanceSquared(t.Position, ctx.Origin.Position)).Take(1));
-
-    // `effect` applied to those hit who carry `statusId` when it runs.
-    public static IEnemyActionEffect OnHavingStatus(ushort statusId, params IEnemyActionEffect[] effect)
-        => new FilteredEffect(effect, (_, hits) => hits.Where(t => t.HasStatus(statusId)));
+    // `effect` applied to those hit that `who` picks, picked when it runs.
+    public static IEnemyActionEffect On(ITargetAdjustment who, params IEnemyActionEffect[] effect)
+        => new FilteredEffect(effect, who.Adjust);
 
     // `effect` applied to the NPCs of `bnpcBaseId` the area caught instead of the party hits (UWU's
     // Razor Plumes, pushed by Super Cyclone).
     public static IEnemyActionEffect OnNpcs(uint bnpcBaseId, params IEnemyActionEffect[] effect)
         => new FilteredEffect(effect, (ctx, _) => ctx.NpcHits.Where(npc => npc.BNpcBaseId == bnpcBaseId));
+}
 
-    // `effect` applied to the front `count` hit: nearest the origin, or furthest up a line (the
-    // front of a wild charge).
-    public static IEnemyActionEffect OnFront(int count, params IEnemyActionEffect[] effect)
-        => new FilteredEffect(effect, (_, hits) => hits.Take(count));
-
-    // `effect` applied to everyone hit behind the front `count`.
-    public static IEnemyActionEffect OnBehindFront(int count, params IEnemyActionEffect[] effect)
-        => new FilteredEffect(effect, (_, hits) => hits.Skip(count));
+internal sealed class InstakillEffect : IEnemyActionEffect
+{
+    public void Apply(EnemyActionContext ctx, IReadOnlyList<SimCharacter> hits)
+    {
+        foreach (var target in hits)
+            if (!ctx.IsKilled(target) && target.IsAlive())
+                ctx.Instakill(target);
+    }
 }
 
 internal sealed class DefeatCasterEffect : IEnemyActionEffect
@@ -171,28 +157,42 @@ internal sealed class DamageEffect(VulnSpec vulns, Severity severity, Distributi
         for (var i = 0; i < hits.Count; i++)
         {
             var target = hits[i];
+            if (target is SimEnemy npc)
+            {
+                ShowNpcDamage(ctx, npc);
+                continue;
+            }
             var (hit, reason) = split.Assign(ctx, hits, i, target);
             var hitSeverity = hit?.Severity ?? severity;
             var type = DamageType.Of(ctx.Action.ActionId, hitSeverity);
             var cause = DamageCheck.LethalCause(target, hit?.Vulns ?? vulns, hitSeverity, type, ctx.Party);
-            if (hitSeverity.Kind == SeverityKind.NoHit && cause == null) continue;
             ctx.ShowDamage(target, hitSeverity.FlyTextAmount(kills: cause != null), type);
             if (cause != null) ctx.Kill(target, Explain(reason, cause));
         }
     }
+
+    // NPCs have no HP in the sim: a nominal number, never a kill. Retail hits a friendly NPC typeless and
+    // a hostile one with the sheet's type, whatever the party takes.
+    private const uint NpcDamageAmount = 40_000;
+
+    private static void ShowNpcDamage(EnemyActionContext ctx, SimEnemy npc)
+        => ctx.ShowDamage(npc, NpcDamageAmount,
+            npc.SpawnConfig.IsHostile ? DamageType.Of(Natives.Data.Action(ctx.Action.ActionId)) : DamageType.Typeless);
 
     // `cause` "" kills with no explanation of its own.
     private static string? Explain(string? reason, string cause)
         => cause.Length == 0 ? reason : reason is null ? cause : $"{reason}; {cause}";
 }
 
-internal sealed class ApplyStatusEffect(ushort statusId, float duration, bool atImpact, ushort? statusParam, int amplitude) : IEnemyActionEffect
+internal sealed class ApplyStatusEffect(ushort statusId, float duration, bool atImpact, ushort? statusParam, int amplitude, bool inActionEffect)
+    : IEnemyActionEffect
 {
     public void Apply(EnemyActionContext ctx, IReadOnlyList<SimCharacter> hits)
     {
         foreach (var target in hits)
             if (!ctx.IsKilled(target) && target.IsAlive())
-                ctx.AddStatus(target, statusId, duration, atImpact: atImpact, statusParam: statusParam, amplitude: amplitude);
+                ctx.AddStatus(target, statusId, duration, atImpact: atImpact, statusParam: statusParam, amplitude: amplitude,
+                    inActionEffect: inActionEffect);
     }
 }
 
