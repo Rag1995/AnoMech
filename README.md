@@ -10,6 +10,7 @@
 ## 新增的打法
 
 - 絕境歐米茄驗證戰 P2 連攜程式 PT：JP · Lily Doll（日服野良）
+- 絕境歐米茄驗證戰 P5 一運（Delta）：JP · Lily Doll（ハムカツ式，日服野良）
 
 ## 安裝（衛月 / Dalamud）
 
