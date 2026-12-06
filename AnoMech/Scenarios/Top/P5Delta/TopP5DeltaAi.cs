@@ -20,6 +20,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
     // the entire layout 180° (negate both X and Z).
 
     public virtual string Name => "Standard";
+    public virtual string? Group => "NA";
 
     protected TopP5DeltaState state = null!;
 
@@ -37,12 +38,17 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         ai.Move(40, MonitorAdjustment, 0);
         ai.Move(46f, SwivelDodge);
         ScheduleTetherBreak(ai);
+        ScheduleEnding(ai);
+    }
+
+    protected virtual void ScheduleEnding(AiManager ai)
+    {
         ai.Move(56f, ReturnToMiddle);
         ai.Move(56.5f, TankForward);
         ai.Move(61.0f, BreakLastTether);
     }
 
-    private void Swap01(IAiRoles s)
+    protected void Swap01(IAiRoles s)
     {
         if (state.FistColors[0] == state.FistColors[2])
             s.ByPosition(0, 1);
@@ -164,7 +170,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         .ApplyPositions(AdjustEyePosition);
     }
 
-    private IAiMove HyperPulseBaitArms()
+    protected virtual IAiMove HyperPulseBaitArms()
     {
         return AiMove.Create(
             ArmUnitPlacements.Select((placement, i) =>
@@ -275,7 +281,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
-    private IAiMove TankForward()
+    protected IAiMove TankForward()
     {
         return AiMove.Single(PartyRole.OffTank, new(0, -8f))
             .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
