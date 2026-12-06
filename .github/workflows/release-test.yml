@@ -1,0 +1,105 @@
+name: Release test build
+
+on:
+  push:
+    branches:
+      - 'rag1995/main'
+  workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: Release even if tests fail
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-test
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2022
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Install .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Download Dalamud
+      run: |
+        Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile latest.zip
+        Expand-Archive -Force latest.zip "$env:AppData\XIVLauncher\addon\Hooks\dev"
+
+    - name: Resolve version
+      id: ver
+      shell: pwsh
+      run: |
+        $content = Get-Content AnoMech/AnoMech.csproj -Raw
+        $m = [regex]::Match($content, '<Version>\s*([0-9]+)\.([0-9]+)\.([0-9]+)')
+        if (-not $m.Success) { throw "No <Version> in AnoMech.csproj" }
+        $v = "$($m.Groups[1].Value).$($m.Groups[2].Value).$($m.Groups[3].Value).${{ github.run_number }}"
+        Write-Host "Test build version $v"
+        "version=$v" >> $env:GITHUB_OUTPUT
+
+    - name: Build
+      run: |
+        dotnet restore -r win AnoMech.sln
+        dotnet build --configuration Release -p:Version=${{ steps.ver.outputs.version }}
+
+    - name: Run tests
+      if: ${{ !inputs.skip_tests }}
+      run: dotnet test --configuration Release --no-build --logger GitHubActions
+
+    - name: Collect release files
+      shell: pwsh
+      run: |
+        $zip = Get-ChildItem -Recurse -Path AnoMech/bin -Filter latest.zip | Select-Object -First 1
+        if (-not $zip) { throw "latest.zip not found under AnoMech/bin" }
+        $manifestPath = Join-Path $zip.DirectoryName 'AnoMech.json'
+        if (-not (Test-Path $manifestPath)) { throw "AnoMech.json not found next to latest.zip" }
+        $m = Get-Content $manifestPath -Raw | ConvertFrom-Json
+
+        $repo = "${{ github.repository }}"
+        $download = "https://github.com/$repo/releases/latest/download/latest.zip"
+        $entry = [ordered]@{
+          Author              = "$($m.Author), Rag1995"
+          Name                = $m.Name
+          Punchline           = "[JP strats test build] $($m.Punchline)"
+          Description         = "Test build from $repo (branch ${{ github.ref_name }}). $($m.Description)"
+          InternalName        = $m.InternalName
+          AssemblyVersion     = $m.AssemblyVersion
+          RepoUrl             = "https://github.com/$repo"
+          ApplicableVersion   = 'any'
+          Tags                = $m.Tags
+          DalamudApiLevel     = $m.DalamudApiLevel
+          IconUrl             = $m.IconUrl
+          DownloadLinkInstall = $download
+          DownloadLinkTesting = $download
+          DownloadLinkUpdate  = $download
+          IsHide              = $false
+          IsTestingExclusive  = $false
+          LastUpdate          = "$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+        }
+
+        New-Item -ItemType Directory -Force release | Out-Null
+        Copy-Item $zip.FullName release/latest.zip
+        @($entry) | ConvertTo-Json -Depth 5 -AsArray | Set-Content release/pluginmaster.json -Encoding utf8
+        Get-Content release/pluginmaster.json
+
+    - name: Create release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v${{ steps.ver.outputs.version }}-test
+        name: Test build v${{ steps.ver.outputs.version }} (${{ github.ref_name }})
+        target_commitish: ${{ github.sha }}
+        make_latest: true
+        files: |
+          release/latest.zip
+          release/pluginmaster.json
+        fail_on_unmatched_files: true
