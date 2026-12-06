@@ -1,0 +1,33 @@
+AnoMechTW — an unofficial fork of AnoMech
+=========================================
+
+AnoMechTW is a modified version of AnoMech, which is licensed under the
+GNU Affero General Public License, version 3 or later (AGPL-3.0-or-later).
+
+Original work: Copyright (c) Anomek and AnoMech contributors.
+Upstream project: https://github.com/anomek/AnoMech
+
+Modifications in AnoMechTW:
+  - Renamed plugin identity to AnoMechTW (assembly name, plugin manifest,
+    window titles); namespaces remain AnoMech.*
+  - Chat commands renamed to /anomechtw and /anotw
+  - Added JP party-finder (Lily Doll macro) AI strat for
+    The Omega Protocol (Ultimate) P2 Party Synergy
+  - Added a GitHub Actions workflow that publishes test builds and a
+    pluginmaster.json to this repository's GitHub Releases
+
+Corresponding source
+--------------------
+The complete corresponding source is this repository:
+
+  https://github.com/Rag1995/AnoMech  (branch rag1995/main)
+
+Each release is built from the commit its tag points to.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See LICENSE.md for the full AGPL-3.0 text.
+
+FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd.
+This plugin is an unofficial fan-made practice tool; it is not affiliated with
+or endorsed by Square Enix.

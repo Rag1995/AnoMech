@@ -1,0 +1,20 @@
+{
+    "Author": "Anomek, Rag1995",
+    "Name": "AnoMechTW",
+    "MinimumDalamudVersion": "15.0.3.5",
+    "Punchline": "Unofficial AnoMech fork with JP PF (Lily Doll) strats. Go to an inn and type /anotw.",
+    "Description": "Unofficial fork of AnoMech by Anomek (AGPL-3.0), adding JP party-finder (Lily Doll) strats. Do not enable together with the official AnoMech. Spawns fake party members and bosses client-side so you can practice raid mechanics without a full party.",
+    "RepoUrl": "https://github.com/Rag1995/AnoMech",
+    "IconUrl": "https://raw.githubusercontent.com/anomek/AnoMech/master/images/icon.png",
+    "Tags": [
+        "top",
+        "umad",
+        "dmu",
+        "kefka",
+        "omega",
+        "protocol",
+        "ultimate",
+        "practice",
+        "simulator"
+    ]
+}

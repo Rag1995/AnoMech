@@ -1,3 +1,29 @@
+# AnoMechTW
+
+> **非官方 fork｜Unofficial fork**
+>
+> 這是 [AnoMech](https://github.com/anomek/AnoMech)（作者 Anomek）的非官方分支，以 AGPL-3.0 授權發布，加入日服野良（Lily Doll 巨集）打法。
+> 問題請回報到 [本 repo](https://github.com/Rag1995/AnoMech/issues)，**不要回報給原作者**。修改內容見 [NOTICE.txt](NOTICE.txt)。
+>
+> This is an unofficial fork of AnoMech by Anomek (AGPL-3.0) with JP party-finder strats. Please report issues here, not upstream.
+
+## 新增的打法
+
+- 絕境歐米茄驗證戰 P2 連攜程式 PT：JP · Lily Doll（日服野良）
+
+## 安裝（衛月 / Dalamud）
+
+1. **先停用或移除官方版 AnoMech**，兩者不可同時啟用。
+2. `/xlsettings` → 實驗性功能（Experimental）→ 自訂插件庫，加入：
+   ```
+   https://github.com/Rag1995/AnoMech/releases/latest/download/pluginmaster.json
+   ```
+3. 儲存後在 `/xlplugins` 搜尋 **AnoMechTW** 安裝。
+4. 到旅館輸入 `/anomechtw` 或 `/anotw` 開啟。
+
+---
+
+以下為原作者的 README。Original README below.
 
 # ![AnoMech](images/icon.png) AnoMech
 

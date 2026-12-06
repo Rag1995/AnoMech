@@ -61,17 +61,21 @@ jobs:
       run: |
         $zip = Get-ChildItem -Recurse -Path AnoMech/bin -Filter latest.zip | Select-Object -First 1
         if (-not $zip) { throw "latest.zip not found under AnoMech/bin" }
-        $manifestPath = Join-Path $zip.DirectoryName 'AnoMech.json'
-        if (-not (Test-Path $manifestPath)) { throw "AnoMech.json not found next to latest.zip" }
-        $m = Get-Content $manifestPath -Raw | ConvertFrom-Json
+        $m = Get-ChildItem -Path $zip.DirectoryName -Filter *.json |
+          Where-Object { $_.Name -notmatch '\.(deps|runtimeconfig)\.json$' } |
+          ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } |
+          Where-Object { $_.InternalName -and $_.AssemblyVersion } |
+          Select-Object -First 1
+        if (-not $m) { throw "Plugin manifest not found next to latest.zip" }
+        Write-Host "Manifest: $($m.InternalName) $($m.AssemblyVersion)"
 
         $repo = "${{ github.repository }}"
         $download = "https://github.com/$repo/releases/latest/download/latest.zip"
         $entry = [ordered]@{
-          Author              = "$($m.Author), Rag1995"
+          Author              = $m.Author
           Name                = $m.Name
-          Punchline           = "[JP strats test build] $($m.Punchline)"
-          Description         = "Test build from $repo (branch ${{ github.ref_name }}). $($m.Description)"
+          Punchline           = $m.Punchline
+          Description         = $m.Description
           InternalName        = $m.InternalName
           AssemblyVersion     = $m.AssemblyVersion
           RepoUrl             = "https://github.com/$repo"

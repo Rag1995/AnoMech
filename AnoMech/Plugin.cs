@@ -52,7 +52,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
     internal static MultiplayerManager Multiplayer { get; private set; } = null!;
     internal RunController Runs { get; private set; } = null!;
 
-    private readonly WindowSystem windowSystem = new("AnoMech");
+    private readonly WindowSystem windowSystem = new("AnoMechTW");
 
     // Plugin-lifetime singletons, static like the PluginServices above so sim code reaches them
     // without a Plugin reference.
