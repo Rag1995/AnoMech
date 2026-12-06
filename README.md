@@ -11,6 +11,8 @@
 
 - 絕境歐米茄驗證戰 P2 連攜程式 PT：JP · Lily Doll（日服野良）
 - 絕境歐米茄驗證戰 P5 一運（Delta）：JP · Lily Doll（ハムカツ式，日服野良）
+- 絕境歐米茄驗證戰 P5 二運（Sigma）：JP · Lily Doll（塔 22.5° 法，日服野良）
+- 絕境歐米茄驗證戰 P5 三運（Omega）：JP · Lily Doll（日服野良）
 
 ## 安裝（衛月 / Dalamud）
 
