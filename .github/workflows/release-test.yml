@@ -3,7 +3,7 @@ name: Release test build
 on:
   push:
     branches:
-      - 'rag1995/main'
+      - 'main'
   workflow_dispatch:
     inputs:
       skip_tests:
