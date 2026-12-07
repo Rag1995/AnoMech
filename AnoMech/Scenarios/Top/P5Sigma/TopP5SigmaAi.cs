@@ -198,7 +198,7 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
         };
     }
 
-    protected virtual IAiMove RearLasersPrePosition()
+    private IAiMove RearLasersPrePosition()
     {
         return AiMove.Create(
             new(6.5f, -17),
@@ -214,7 +214,7 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
         .ApplyPositions(SpinnerRotation, state.NewNorthB.Apply);
     }
 
-    protected virtual IAiMove AdjustForLegs()
+    private IAiMove AdjustForLegs()
     {
         return state.OmegaFAttack == OmegaAttack.Staff
             ? AiMove.Create().NaturalOrder()
@@ -262,7 +262,7 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
         }
     }
 
-    protected void SpinnerRotation(IAiPositions move)
+    private void SpinnerRotation(IAiPositions move)
     {
         move.MultiplyX(state.SpinnerRotation.Mul);
     }
