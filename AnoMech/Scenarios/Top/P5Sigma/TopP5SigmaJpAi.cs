@@ -94,49 +94,6 @@ public sealed class TopP5SigmaJpAi : TopP5SigmaAi
         return marks;
     }
 
-    protected override IReadOnlyList<PartyRole> OmegaFOrder()
-    {
-        return
-        [
-            markingsOrder[0], markingsOrder[1], markingsOrder[2], markingsOrder[7],
-            markingsOrder[3], markingsOrder[4], markingsOrder[5], markingsOrder[6],
-        ];
-    }
-
-    protected override IAiMove RearLasersPrePosition()
-    {
-        return AiMove.Create(
-            new(6.5f, -17),
-            new(6.5f, -17),
-            new(6.5f, -17),
-            new(6.5f, -17),
-            new(-6.5f, 17),
-            new(-6.5f, 17),
-            new(-6.5f, 17),
-            new(-6.5f, 17)
-        )
-        .Assignments(OmegaFOrder())
-        .ApplyPositions(SpinnerRotation, state.NewNorthB.Apply);
-    }
-
-    protected override IAiMove AdjustForLegs()
-    {
-        return state.OmegaFAttack == OmegaAttack.Staff
-            ? AiMove.Create().NaturalOrder()
-            : AiMove.Create(
-                new(2f, -18f),
-                new(2f, -18f),
-                new(2f, -18f),
-                new(2f, -18f),
-                new(-2f, 18f),
-                new(-2f, 18f),
-                new(-2f, 18f),
-                new(-2f, 18f)
-            )
-            .Assignments(OmegaFOrder())
-            .ApplyPositions(SpinnerRotation, state.NewNorthB.Apply);
-    }
-
     protected override IAiMove HelloWorldPositions()
     {
         return AiMove.Create(
