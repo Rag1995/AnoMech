@@ -3,12 +3,12 @@ using AnoMech.Core.Game;
 
 namespace AnoMech.Scenarios.Dsr;
 
-// The JP PF "P2-P5" preset as exported from the game (MapID 788), offsets from the arena centre
+// The JP PF (Lily Doll) preset, exported from the in-game "P2-P5" layout (MapID 788). Offsets from the arena centre
 // (100, 100): A-D on the cardinals about 19.5y out, 1-4 on the intercardinals about 14y out
 // (1 NE, 2 SE, 3 SW, 4 NW). Used with the Lily Doll Wroth Flames strat.
 public static class DsrJpWaymarks
 {
-    public static WaymarkLayout Layout => new("JP · P2-P5",
+    public static WaymarkLayout Layout => new("JP · Lily Doll",
     [
         new(WaymarkSlot.A,     new Vector3(  0.012f, 0f, -19.598f)),
         new(WaymarkSlot.B,     new Vector3( 19.565f, 0f,   0.014f)),
