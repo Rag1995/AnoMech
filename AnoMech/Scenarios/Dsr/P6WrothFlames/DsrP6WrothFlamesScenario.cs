@@ -21,7 +21,7 @@ public sealed class DsrP6WrothFlamesScenario : IScenario
     public IPhase Phase => DsrZone.P6;
     public float BgmSecondsAtStart => 61.05f;
 
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DsrP6WrothFlamesAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DsrP6WrothFlamesAi(), new DsrP6WrothFlamesJpAi()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
