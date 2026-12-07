@@ -11,6 +11,7 @@ namespace AnoMech.Scenarios.Dsr.P5DeathOfTheHeavens;
 public sealed class DsrP5DeathOfTheHeavensAi : IScenarioAi<DsrP5DeathOfTheHeavensState>
 {
     public string Name => "NAUR: HRMTTMRH lineup, Dooms north, Dooms plant";
+    public string? Group => "NA";
 
     private static readonly PartyRole[] Lineup =
     [
