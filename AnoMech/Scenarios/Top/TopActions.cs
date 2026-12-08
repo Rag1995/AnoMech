@@ -310,6 +310,49 @@ public static class TopActions
         Effects = [Damage(MagicVulns, Lethal)],
     };
 
+    // -- P3 opener --
+    public static readonly EnemyAction WaveRepeater = new(ActionId.WaveRepeater)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "caught by Wave Repeater; follow behind the rings",
+    };
+
+    public static readonly EnemyAction[] WaveRepeaterRings =
+    [
+        .. ActionId.WaveRepeaterRings.Select((id, i) => new EnemyAction(id)
+        {
+            Cast = new() { AnimationLock = 1.1f },
+            Area = new() { Size = 6f * (i + 1) },
+            Effects = [Damage(Lethal)],
+            DeathExplanation = "caught by a Wave Repeater ring; follow behind the rings",
+        }),
+    ];
+
+    public static readonly EnemyAction ColossalBlow = new(ActionId.ColossalBlow)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "under an arm unit's Colossal Blow",
+    };
+
+    public static readonly EnemyAction SniperCannon = new(ActionId.SniperCannon)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.63f },
+        Effects = [Damage(MagicVulns), ApplyMagicVuln(1.96f)],
+        DeathExplanation = "Sniper Cannon spreads overlapped",
+    };
+
+    // UNVERIFIED: that it needs a second player in it.
+    public static readonly EnemyAction HighPoweredSniperCannon = new(ActionId.HighPoweredSniperCannon)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.63f },
+        Effects = [Damage(MagicVulns, split: Stack(2)), ApplyMagicVuln(1.96f)],
+        DeathExplanation = "High-powered Sniper Cannon taken alone or overlapped",
+    };
+
     // -- P2 Party Synergy --
     public static readonly EnemyAction Spotlight = new(ActionId.Spotlight)
     {

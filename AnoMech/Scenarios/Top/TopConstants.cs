@@ -75,6 +75,7 @@ public static class TopConstants
         public const uint RocketPunchYellow = 15709;  // 0x3D5D — RocketPunch1 (color 0)
         public const uint RocketPunchBlue = 15710;    // 0x3D5E — RocketPunch2 (color 1)
         public const uint AlphaOmega = 15725;         // 0x3D6D — P6 Alpha Omega boss
+        public const uint OmegaReconfigured = 15717;  // P3 boss
     }
 
     public static class BNpcLayoutId
@@ -199,6 +200,11 @@ public static class TopConstants
         public const uint SniperCannon = 31571;
         public const uint HighPoweredSniperCannon = 31572;
 
+        // -- P3 opener --
+        public const uint ColossalBlow = 31566;                     // arm unit, 2s cast, range 11 circle
+        public const uint WaveRepeater = 31567;                     // 5s cast, range 6 circle at the centre
+        public static readonly uint[] WaveRepeaterRings = [31568, 31569, 31570]; // no cast, donuts out to 12/18/24
+
         // -- Solar Ray --
         public const uint SolarRay = 33196;
         public const uint SolarRay_7B01 = 31489;
@@ -309,6 +315,8 @@ public static class TopConstants
         public const ushort HPPenalty = 3401;
         public const ushort CodeMi = 3447;                          // 0xD77 — P6 Alpha Omega 'Code M/i' form
         public const ushort BrilliantDynamis = 3446;
+        public const ushort SniperCannonFodder = 3425;
+        public const ushort HighPoweredSniperCannonFodder = 3426;
     }
 
     // Transformation rows Omega's form statuses carry as their param.
