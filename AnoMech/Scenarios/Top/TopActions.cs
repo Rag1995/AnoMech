@@ -344,7 +344,7 @@ public static class TopActions
         DeathExplanation = "Sniper Cannon spreads overlapped",
     };
 
-    // UNVERIFIED: that it needs a second player in it.
+    // A two-player stack.
     public static readonly EnemyAction HighPoweredSniperCannon = new(ActionId.HighPoweredSniperCannon)
     {
         Cast = new() { AnimationLock = 1.1f, FaceTarget = false },

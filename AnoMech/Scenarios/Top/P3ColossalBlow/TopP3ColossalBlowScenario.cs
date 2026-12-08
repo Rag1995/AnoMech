@@ -55,14 +55,15 @@ public sealed class TopP3ColossalBlowScenario : IScenario
         world.Events.Add(0.00f, PlacePlayersNearTheCentre);
         world.Events.Add(0.00f, SpawnOmega);
         world.Events.Add(9.23f, MarkSniperFodder);
-        // UNVERIFIED: when the arm units appear; logs only show them from their casts.
+        // Each triangle warps in 13.5s before its blow. UNVERIFIED for the first: players are already
+        // heading for their side before then, so it is shown earlier here.
         world.Events.Add(9.31f, () => firstArms = SpawnArms(FirstArms, FirstArmsRight));
         world.Events.Add(9.31f, () => omega?.CastFromHelper(Actions.WaveRepeater, at: new Placement(Vector3.Zero, 0f)));
+        world.Events.Add(15.38f, () => secondArms = SpawnArms(SecondArms, SecondArmsRight));
         world.Events.Add(16.40f, () => Ring(0));
         world.Events.Add(17.47f, () => omega?.CastFromHelper(Actions.WaveRepeater, at: new Placement(Vector3.Zero, 0f)));
         world.Events.Add(18.45f, () => Ring(1));
         world.Events.Add(20.50f, () => Ring(2));
-        world.Events.Add(20.60f, () => secondArms = SpawnArms(SecondArms, SecondArmsRight));
         world.Events.Add(24.36f, () => firstArms.ForEach(arm => arm?.Cast(Actions.ColossalBlow)));
         world.Events.Add(24.55f, () => Ring(0));
         world.Events.Add(26.61f, () => Ring(1));
