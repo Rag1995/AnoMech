@@ -16,7 +16,7 @@ namespace AnoMech.Scenarios.Top.P3ColossalBlow;
 // as the last ring goes out.
 public sealed class TopP3ColossalBlowScenario : IScenario
 {
-    public string Name => "Wave Repeater/Colossal Blow";
+    public string Name => "Transition";
     public IPhase Phase => TopZone.P3;
 
     public IReadOnlyList<IScenarioAi> AiStrats => [new TopP3ColossalBlowJpAi()];
