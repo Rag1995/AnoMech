@@ -27,6 +27,7 @@ public sealed class TopP3ColossalBlowScenario : IScenario
 
     private const float ArmRadius = 14f;
     private const float SniperFodderDuration = 19f;
+    private const float CentreVoidzoneRadius = 6f;
 
     // North-first: the first triangle points north, the second south.
     private static readonly Vector3[] FirstArms = [Arm(0f), Arm(MathF.PI * 2f / 3f), Arm(-MathF.PI * 2f / 3f)];
@@ -39,6 +40,7 @@ public sealed class TopP3ColossalBlowScenario : IScenario
     private SimEnemy? omega;
     private List<SimEnemy?> firstArms = [];
     private List<SimEnemy?> secondArms = [];
+    private SimEventObject? centreVoidzone;
 
     private static Vector3 Arm(float clockwiseFromNorth) =>
         new(ArmRadius * MathF.Sin(clockwiseFromNorth), 0f, -ArmRadius * MathF.Cos(clockwiseFromNorth));
@@ -49,17 +51,18 @@ public sealed class TopP3ColossalBlowScenario : IScenario
         state = new TopP3ColossalBlowState(world.Rng, world.Party.PlayerRole, settingsWindow.Overrides);
         firstArms = [];
         secondArms = [];
+        centreVoidzone = null;
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<TopP3ColossalBlowState>)AiStrats[idx]).Run(state, world);
 
         world.Events.Add(0.00f, PlacePlayersNearTheCentre);
         world.Events.Add(0.00f, SpawnOmega);
         world.Events.Add(9.23f, MarkSniperFodder);
-        // Each triangle warps in 13.5s before its blow. UNVERIFIED for the first: players are already
-        // heading for their side before then, so it is shown earlier here.
-        world.Events.Add(9.31f, () => firstArms = SpawnArms(FirstArms, FirstArmsRight));
         world.Events.Add(9.31f, () => omega?.CastFromHelper(Actions.WaveRepeater, at: new Placement(Vector3.Zero, 0f)));
-        world.Events.Add(15.38f, () => secondArms = SpawnArms(SecondArms, SecondArmsRight));
+        world.Events.Add(11.97f, () => firstArms = SpawnArms(FirstArms, FirstArmsRight));
+        world.Events.Add(14.79f, SpawnCentreVoidzone);
+        world.Events.Add(14.97f, () => omega?.PlayActionTimeline(ActionTimelineId.WarpEnd));
+        world.Events.Add(15.07f, () => secondArms = SpawnArms(SecondArms, SecondArmsRight));
         world.Events.Add(16.40f, () => Ring(0));
         world.Events.Add(17.47f, () => omega?.CastFromHelper(Actions.WaveRepeater, at: new Placement(Vector3.Zero, 0f)));
         world.Events.Add(18.45f, () => Ring(1));
@@ -70,7 +73,18 @@ public sealed class TopP3ColossalBlowScenario : IScenario
         world.Events.Add(26.90f, () => secondArms.ForEach(arm => arm?.Cast(Actions.ColossalBlow)));
         world.Events.Add(28.34f, SniperCannons);
         world.Events.Add(28.66f, () => Ring(2));
+        world.Events.Add(30.80f, () => centreVoidzone?.Despawn());
     }
+
+    public void RunInstanceEvents(SimWorld instanceWorld)
+    {
+        instanceWorld.Events.Add(9.23f, () => instanceWorld.Map.AddEffect(0x00200010, 0x01));
+        instanceWorld.Events.Add(18.34f, () => instanceWorld.Map.AddEffect(0x00020004, 0x0B));
+        instanceWorld.Events.Add(18.34f, () => instanceWorld.Map.AddEffect(0x00080004, 0x0A));
+        instanceWorld.Events.Add(20.35f, () => instanceWorld.Map.AddEffect(0x04000004, 0x01));
+    }
+
+    public void Tick(float delta, float elapsed) => KillWhoeverStandsInTheCentre();
 
     private void PlacePlayersNearTheCentre()
     {
@@ -78,16 +92,32 @@ public sealed class TopP3ColossalBlowScenario : IScenario
             if (player.IsAlive()) player.TeleportTo(new Placement(new Vector3(0f, 0f, 4f), MathF.PI));
     }
 
-    // UNVERIFIED: its name, layout and look; it is untargetable through the opener.
+    // Hidden until it merges in at the centre. UNVERIFIED: its layout and the timeline that shows it.
     private void SpawnOmega()
     {
         omega = world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.OmegaReconfigured,
-            NameId: BNpcNameId.OmegaM_1DD3,
+            NameId: BNpcNameId.OmegaFinal,
             Level: Level,
             Targetable: false,
-            EnemyList: EnemyListMode.Always,
+            EnemyList: EnemyListMode.OnlyWhenVisible,
+            Visibility: SpawnVisibility.HiddenUntilShown,
             Placement: new Placement(Vector3.Zero, MathF.PI)));
+    }
+
+    private void SpawnCentreVoidzone() =>
+        centreVoidzone = world.SpawnEventObject(new EventObjectSpawnConfig
+        {
+            EObjId = EObjId.P3CentreVoidzone,
+            Placement = new Placement(Vector3.Zero, 0f),
+        });
+
+    private void KillWhoeverStandsInTheCentre()
+    {
+        if (centreVoidzone is not { IsAlive: true }) return;
+        foreach (var member in Alive().ToList())
+            if (new Vector2(member.Position.X, member.Position.Z).Length() < CentreVoidzoneRadius)
+                member.Die(SimCharacterDeathExtensions.Environment, "stood in the centre during the P3 transition");
     }
 
     private List<SimEnemy?> SpawnArms(Vector3[] northFirst, bool[] right) =>

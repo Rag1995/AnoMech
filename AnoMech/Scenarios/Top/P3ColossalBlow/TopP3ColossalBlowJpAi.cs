@@ -35,7 +35,7 @@ public sealed class TopP3ColossalBlowJpAi : IScenarioAi<TopP3ColossalBlowState>
         var ai = new AiManager(world);
 
         ai.Move(0.5f, () => ByRole(GatherSouthOfTheCentre));
-        ai.Move(9.6f, () => ByRole(role => Spot(role, EdgeRadius, sniper: false)), jitter: 0.1f);
+        ai.Move(12.2f, () => ByRole(role => Spot(role, EdgeRadius, sniper: false)), jitter: 0.1f);
         ai.Move(18.6f, () => ByRole(role => Spot(role, BehindTheOuterRingRadius, sniper: false)), jitter: 0.1f);
         ai.Move(20.65f, () => ByRole(role => Spot(role, EdgeRadius, sniper: false)), jitter: 0.1f);
         ai.Move(26.7f, () => ByRole(role => Spot(role, SniperRadius, sniper: true)), jitter: 0.1f);
