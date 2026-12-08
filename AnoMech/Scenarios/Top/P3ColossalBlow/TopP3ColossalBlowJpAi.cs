@@ -22,10 +22,10 @@ public sealed class TopP3ColossalBlowJpAi : IScenarioAi<TopP3ColossalBlowState>
     private const float BehindTheOuterRingRadius = 15f;
     private const float SniperRadius = 16.5f;
 
-    private static readonly float[] SpreadEdgeAngles = [280f, 200f, 160f, 80f];
-    private static readonly float[] SpreadSniperAngles = [255f, 225f, 135f, 105f];
-    private static readonly float[] PairEdgeAngles = [320f, 40f];
-    private static readonly float[] PairSniperAngles = [345f, 15f];
+    private sealed record Layout(float[] SpreadEdge, float[] SpreadSniper, float[] PairEdge, float[] PairSniper);
+
+    private static readonly Layout NorthFirstLayout = new([280f, 200f, 160f, 80f], [255f, 225f, 135f, 105f], [320f, 40f], [345f, 15f]);
+    private static readonly Layout SouthFirstLayout = new([260f, 220f, 140f, 100f], [285f, 195f, 165f, 75f], [340f, 20f], [315f, 45f]);
 
     private TopP3ColossalBlowState state = null!;
 
@@ -49,17 +49,18 @@ public sealed class TopP3ColossalBlowJpAi : IScenarioAi<TopP3ColossalBlowState>
 
     private float Angle(PartyRole role, bool sniper)
     {
-        if (!state.Fodder.TryGetValue(role, out var fodder)) return sniper ? PairSniperAngles[0] : PairEdgeAngles[0];
+        var layout = state.NorthFirst ? NorthFirstLayout : SouthFirstLayout;
+        if (!state.Fodder.TryGetValue(role, out var fodder)) return sniper ? layout.PairSniper[0] : layout.PairEdge[0];
         var number = Math.Max(0, NumberAmong(role, fodder));
         return fodder == SniperFodder.Spread
-            ? (sniper ? SpreadSniperAngles : SpreadEdgeAngles)[Math.Min(number, 3)]
-            : (sniper ? PairSniperAngles : PairEdgeAngles)[Math.Min(number, 1)];
+            ? (sniper ? layout.SpreadSniper : layout.SpreadEdge)[Math.Min(number, 3)]
+            : (sniper ? layout.PairSniper : layout.PairEdge)[Math.Min(number, 1)];
     }
 
     private Vector3 Spot(PartyRole role, float radius, bool sniper)
     {
         var angle = Angle(role, sniper) * MathF.PI / 180f;
-        return state.Oriented(new Vector3(radius * MathF.Sin(angle), 0f, -radius * MathF.Cos(angle)));
+        return new Vector3(radius * MathF.Sin(angle), 0f, -radius * MathF.Cos(angle));
     }
 
     private static IAiMove ByRole(Func<PartyRole, Vector3?> at) =>
