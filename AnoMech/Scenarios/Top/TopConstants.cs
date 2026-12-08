@@ -129,6 +129,7 @@ public static class TopConstants
         public const uint TowerTimer = 2013244;
         public const uint TowerSolo = 2013245;
         public const uint TowerPair = 2013246;
+        public const uint P3CentreVoidzone = 0x1EB821;
 
         // EObjSetState p2 for both towers.
         public const uint TowerStateUnk = 0x800503FE;
@@ -408,6 +409,7 @@ public static class TopConstants
     public static class BgmId
     {
         public const ushort TopP2 = 963;
+        public const ushort TopP3 = 950;
         public const ushort TopP5 = 964; 
         public const ushort TopP6 = 951;
     }

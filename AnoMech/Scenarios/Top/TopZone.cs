@@ -12,8 +12,10 @@ public sealed class TopZone : IZone
     public static readonly TopZone Instance = new();
     public static readonly Phase P2 = new(Instance, "P2", 78, BgmId.TopP2,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x0A] = 1 });
-    // UNVERIFIED: P3's weather and BGM; left unchanged.
-    public static readonly Phase P3 = new(Instance, "P3", null, 0);
+    // UNVERIFIED: P3's own weather; it borrows P2's and the scenario's MapEffects turn the floor into
+    // P3's. Its track is the one the director switches to during the transition.
+    public static readonly Phase P3 = new(Instance, "P3", 78, BgmId.TopP3,
+        arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x0A] = 1 });
     public static readonly Phase P5 = new(Instance, "P5", 174, BgmId.TopP5);
     public static readonly Phase P6 = new(Instance, "P6", 175, BgmId.TopP6);
 
