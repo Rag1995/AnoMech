@@ -11,6 +11,9 @@
 
 - 絕境歐米茄驗證戰 P2 連攜程式 PT：JP · Lily Doll（日服野良）
 - 絕境歐米茄驗證戰 P3 開場（Transition，コロッサスブロー）：新場景＋JP · Lily Doll（日服野良）
+- 絕境歐米茄驗證戰 P3 Hello, World：新場景＋JP · Lily Doll（日服野良）
+- 絕境歐米茄驗證戰 P3 Monitors（オーバーサンプル波動砲）：新場景＋JP · Lily Doll（検知式，TDH／HTDH）
+- 絕境歐米茄驗證戰 P4 Blue Screen（波動砲）：新場景＋JP · Lily Doll（日服野良）
 - 絕境歐米茄驗證戰 P5 一運（Delta）：JP · Lily Doll（ハムカツ式，日服野良）
 - 絕境歐米茄驗證戰 P5 二運（Sigma）：JP · Lily Doll（塔 22.5° 法，日服野良）
 - 絕境歐米茄驗證戰 P5 三運（Omega）：JP · Lily Doll（日服野良）
