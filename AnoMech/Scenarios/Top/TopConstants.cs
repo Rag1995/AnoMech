@@ -206,6 +206,15 @@ public static class TopConstants
         public const uint WaveRepeater = 31567;                     // 5s cast, range 6 circle at the centre
         public static readonly uint[] WaveRepeaterRings = [31568, 31569, 31570]; // no cast, donuts out to 12/18/24
 
+        // -- P3 Hello, World --
+        public const uint HelloWorldP3 = 31573;
+        public const uint CriticalUnderflowBug = 31578;            // red rot runs out
+        public const uint CriticalPerformanceBug = 31579;          // blue rot runs out
+        public const uint CascadingLatentDefect = 31583;           // red (stack) tower
+        public const uint LatentPerformanceDefect = 31584;         // blue (defamation) tower
+        public const uint CriticalError = 31588;
+        public const uint LatentDefect = 31599;
+
         // -- Solar Ray --
         public const uint SolarRay = 33196;
         public const uint SolarRay_7B01 = 31489;
@@ -318,6 +327,24 @@ public static class TopConstants
         public const ushort BrilliantDynamis = 3446;
         public const ushort SniperCannonFodder = 3425;
         public const ushort HighPoweredSniperCannonFodder = 3426;
+
+        // -- P3 Hello, World --
+        public const ushort CriticalPerformanceBug = 3429;          // blue rot
+        public const ushort SynchronizationDebugger = 3430;
+        public const ushort OverflowDebugger = 3431;
+        public const ushort UnderflowDebugger = 3432;               // red rot spent
+        public const ushort PerformanceDebugger = 3433;             // blue rot spent
+        public const ushort LatentSynchronizationBug = 3434;
+        public const ushort LatentPerformanceDefect = 3435;         // blue tower soaked
+        public const ushort SynchronizationCodeSmell = 3436;
+        public const ushort OverflowCodeSmell = 3437;
+        public const ushort UnderflowCodeSmell = 3438;
+        public const ushort PerformanceCodeSmell = 3439;
+        public const ushort CriticalSynchronizationBug = 3524;      // this round's stack
+        public const ushort CriticalOverflowBug = 3525;             // this round's defamation
+        public const ushort CriticalUnderflowBug = 3526;            // red rot
+        public const ushort LatentDefect = 3527;
+        public const ushort CascadingLatentDefect = 3528;           // red tower soaked
     }
 
     // Transformation rows Omega's form statuses carry as their param.
