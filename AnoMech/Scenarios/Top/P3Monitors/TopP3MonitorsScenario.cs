@@ -5,6 +5,7 @@ using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.Game.Ai;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Top.TopConstants;
 using Actions = AnoMech.Scenarios.Top.TopActions;
