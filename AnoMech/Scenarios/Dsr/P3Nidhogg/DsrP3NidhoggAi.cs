@@ -8,7 +8,12 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Dsr.P3Nidhogg;
 
-public sealed class DsrP3NidhoggAi(DsrP3NidhoggAi.ArrowFacing arrowFacing) : IScenarioAi<DsrP3NidhoggState>
+// lily: Lily Doll's JP macro (↓イルDBスパ↑固定/4塔近接調整). The arrows as Westhogg (Elusive at D west,
+// Spineshatter at B east, facing west); the 2s and 3s signal north of Nidhogg; the four towers are
+// D3/MT NW, ST/D4 NE, H1/D1 SW, D2/H2 SE, the ranged fixed and the melee and tanks moving clockwise,
+// then anticlockwise, then across; each untethered tower's ranged baits its Geirskogul; MT tanks
+// Nidhogg facing south after the towers.
+public sealed class DsrP3NidhoggAi(DsrP3NidhoggAi.ArrowFacing arrowFacing, bool lily = false) : IScenarioAi<DsrP3NidhoggState>
 {
     public enum ArrowFacing
     {
@@ -16,9 +21,13 @@ public sealed class DsrP3NidhoggAi(DsrP3NidhoggAi.ArrowFacing arrowFacing) : ISc
         East,
     }
 
-    public string Name => arrowFacing == ArrowFacing.West
+    public string Name => lily
+        ? "JP · Lily Doll: ↓Elusive D, Spineshatter B↑, face west; 2s 3s signal north; towers D3/MT NW, ST/D4 NE, H1/D1 SW, D2/H2 SE"
+        : arrowFacing == ArrowFacing.West
         ? "Westhogg (NAUR): stack N; circle S, up E, down W, face west; towers H1-M1 NW, MT-R1 NE, OT-R2 SW, H2-M2 SE"
         : "Easthogg (LPDU): stack N; circle S, up W, down E, face east; towers H1-M1 NW, MT-R1 NE, OT-R2 SW, H2-M2 SE";
+
+    public string? Group => lily ? "JP" : "NA";
 
     private const float InRadius = 4f;
     private const float OutRadius = 10.5f;
@@ -61,7 +70,18 @@ public sealed class DsrP3NidhoggAi(DsrP3NidhoggAi.ArrowFacing arrowFacing) : ISc
     private static readonly float SouthEast = 3f * MathF.PI / 4f;
     private static readonly float SouthWest = 5f * MathF.PI / 4f;
 
-    private static readonly Dictionary<PartyRole, int> HomeCounterTower = new()
+    // NE, SE, SW, NW: one ranged and one tank or melee each.
+    private static readonly Dictionary<PartyRole, int> LilyHomeCounterTower = new()
+    {
+        [PartyRole.OffTank] = 0, [PartyRole.CasterDps] = 0,
+        [PartyRole.MeleeDpsB] = 1, [PartyRole.ShieldHealer] = 1,
+        [PartyRole.RegenHealer] = 2, [PartyRole.MeleeDpsA] = 2,
+        [PartyRole.MainTank] = 3, [PartyRole.PhysRangedDps] = 3,
+    };
+
+    private Dictionary<PartyRole, int> HomeCounterTower => lily ? LilyHomeCounterTower : NaHomeCounterTower;
+
+    private static readonly Dictionary<PartyRole, int> NaHomeCounterTower = new()
     {
         [PartyRole.MainTank] = 0, [PartyRole.PhysRangedDps] = 0,
         [PartyRole.ShieldHealer] = 1, [PartyRole.MeleeDpsB] = 1,
@@ -157,7 +177,12 @@ public sealed class DsrP3NidhoggAi(DsrP3NidhoggAi.ArrowFacing arrowFacing) : ISc
         return boss.Position - facing * CleaveDodgeRadius;
     }
 
-    private Vector3? AfterTowers(PartyRole role) => role switch
+    private Vector3? AfterTowers(PartyRole role) => lily ? role switch
+    {
+        PartyRole.MainTank => At(South, TankSpotRadius),   // AA【南】向き
+        PartyRole.OffTank => At(North, IdleRadius),
+        _ => OwnCounterTowerSide(role),
+    } : role switch
     {
         PartyRole.MainTank => TankSpot(),
         PartyRole.OffTank => At(South, IdleRadius),
@@ -213,7 +238,13 @@ public sealed class DsrP3NidhoggAi(DsrP3NidhoggAi.ArrowFacing arrowFacing) : ISc
         sidesLocked = true;
     }
 
-    private static Vector3 SignalSpot(int order, int side) => order switch
+    // Lily: ① W/S/E beside Nidhogg; ② and ③ signal north, ② beyond ③.
+    private static readonly Vector3[] LilySecondSignals = [new(-3f, 0f, -11f), new(3f, 0f, -11f)];
+    private static readonly Vector3[] LilyThirdSignals = [new(-5f, 0f, -5f), new(0f, 0f, -5f), new(5f, 0f, -5f)];
+
+    private Vector3 SignalSpot(int order, int side) => lily && order != 1
+        ? (order == 2 ? LilySecondSignals : LilyThirdSignals)[side]
+        : order switch
     {
         1 => At(SideBearing(side), FirstSignalRadius),
         2 => At(SecondSideBearing(side), SecondSignalRadius),
@@ -339,7 +370,7 @@ public sealed class DsrP3NidhoggAi(DsrP3NidhoggAi.ArrowFacing arrowFacing) : ISc
         return DsrP3NidhoggState.CounterTower(counterTower[role]);
     }
 
-    private static Vector3? HomeCounterTowerSpot(PartyRole role) => DsrP3NidhoggState.CounterTower(HomeCounterTower[role]);
+    private Vector3? HomeCounterTowerSpot(PartyRole role) => DsrP3NidhoggState.CounterTower(HomeCounterTower[role]);
 
     private static int NearestCounterTower(Vector3 position)
         => Enumerable.Range(0, 4).MinBy(i => Vector3.DistanceSquared(DsrP3NidhoggState.CounterTower(i), position));
@@ -400,6 +431,11 @@ public sealed class DsrP3NidhoggAi(DsrP3NidhoggAi.ArrowFacing arrowFacing) : ISc
         var spots = Enumerable.Range(0, 4).Where(t => t != tethered)
             .Select(t => At(Compass.BearingOf(DsrP3NidhoggState.CounterTower(t)), DsrP3NidhoggState.CounterTowerRadius + CounterBaitBeyondTower)).ToList();
         var candidates = Enum.GetValues<PartyRole>().Where(r => !IsTank(r) && world.Party.Get(r) is { } m && m.IsAlive()).ToList();
+        // Lily: the ranged stays on its own tower and baits it; the rest only covers a dead ranged.
+        if (lily)
+            foreach (var t in Enumerable.Range(0, 4).Where(t => t != tethered))
+                if (candidates.Where(r => !IsMelee(r) && counterTower[r] == t).Cast<PartyRole?>().FirstOrDefault() is { } ranged)
+                    counterBait[ranged] = At(Compass.BearingOf(DsrP3NidhoggState.CounterTower(t)), DsrP3NidhoggState.CounterTowerRadius + CounterBaitBeyondTower);
         var pairs = spots.SelectMany(spot => candidates.Select(role => (spot, role, distance: Vector3.Distance(SoakingAt(role), spot))))
             .OrderBy(p => p.distance).ThenBy(p => p.role);
         foreach (var (spot, role, _) in pairs)
