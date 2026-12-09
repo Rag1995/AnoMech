@@ -377,6 +377,21 @@ public static class TopActions
         Effects = [Damage(MagicVulns, split: Stack(4)), ApplyMagicVuln(1.96f)],
     };
 
+    // -- P3 monitors and P4 Blue Screen: what is shown; the scenarios judge the lines and rings --
+    public static readonly EnemyAction P3OversampledWaveCannonRight = Shown(ActionId.P3OversampledWaveCannonRight);
+    public static readonly EnemyAction P3OversampledWaveCannonLeft = Shown(ActionId.P3OversampledWaveCannonLeft);
+    public static readonly EnemyAction P4StackMarker = Shown(ActionId.P4StackMarker);
+    public static readonly EnemyAction P4WaveCannonSpread = Shown(ActionId.P4WaveCannonSpread);
+    public static readonly EnemyAction P4WaveCannonStack = Shown(ActionId.P4WaveCannonStack);
+    public static readonly EnemyAction P4WaveCannonEcho = Shown(ActionId.WaveCannon_7B80);
+    public static readonly EnemyAction P4WaveCannonStart = Shown(ActionId.P4WaveCannonStart);
+    public static readonly EnemyAction P4WaveCannonVisual1 = Shown(ActionId.P4WaveCannonVisual1);
+    public static readonly EnemyAction P4WaveCannonVisual2 = Shown(ActionId.P4WaveCannonVisual2);
+    public static readonly EnemyAction P4WaveCannonVisual3 = Shown(ActionId.P4WaveCannonVisual3);
+    public static readonly EnemyAction P4WaveCannonVisual4 = Shown(ActionId.P4WaveCannonVisual4);
+    public static readonly EnemyAction BlueScreen = Shown(ActionId.BlueScreen);
+    public static readonly EnemyAction BlueScreenSuccess = Shown(ActionId.BlueScreenSuccess);
+
     // -- P6 Wave Cannon 2 --
     public static readonly EnemyAction CosmoArrow = new(ActionId.CosmoArrow)
     {
