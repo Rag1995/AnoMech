@@ -353,6 +353,22 @@ public static class TopActions
         DeathExplanation = "High-powered Sniper Cannon taken alone or overlapped",
     };
 
+    // -- P3 Hello, World: what is shown; TopP3HelloWorldMechanics judges it --
+    public static readonly EnemyAction HelloWorldP3 = Shown(ActionId.HelloWorldP3);
+    public static readonly EnemyAction LatentDefect = Shown(ActionId.LatentDefect);
+    public static readonly EnemyAction CascadingLatentDefect = Shown(ActionId.CascadingLatentDefect);
+    public static readonly EnemyAction LatentPerformanceDefect = Shown(ActionId.LatentPerformanceDefect);
+    public static readonly EnemyAction CriticalUnderflowBug = Shown(ActionId.CriticalUnderflowBug);
+    public static readonly EnemyAction CriticalPerformanceBug = Shown(ActionId.CriticalPerformanceBug);
+    public static readonly EnemyAction CriticalSynchronizationBugHit = Shown(ActionId.CriticalSynchronizationBug);
+    public static readonly EnemyAction CriticalOverflowBugHit = Shown(ActionId.CriticalOverflowBug);
+    public static readonly EnemyAction CriticalError = Shown(ActionId.CriticalError);
+
+    private static EnemyAction Shown(uint actionId) => new(actionId)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+    };
+
     // -- P2 Party Synergy --
     public static readonly EnemyAction Spotlight = new(ActionId.Spotlight)
     {
