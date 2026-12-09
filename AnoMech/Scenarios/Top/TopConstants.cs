@@ -215,6 +215,22 @@ public static class TopConstants
         public const uint CriticalError = 31588;
         public const uint LatentDefect = 31599;
 
+        // -- P3 Oversampled Wave Cannon (monitors) --
+        public const uint P3OversampledWaveCannonRight = 31595;     // boss, monitor on its right
+        public const uint P3OversampledWaveCannonLeft = 31596;
+
+        // -- P4 Blue Screen --
+        public const uint P4StackMarker = 22393;                    // helper -> stack target, the marker
+        public const uint P4WaveCannonSpread = 31614;               // a line from the centre through each player
+        public const uint P4WaveCannonStack = 31615;                // a line through each stack target
+        public const uint P4WaveCannonStart = 31617;
+        public const uint P4WaveCannonVisual1 = 31618;
+        public const uint P4WaveCannonVisual2 = 32534;
+        public const uint P4WaveCannonVisual3 = 31619;
+        public const uint P4WaveCannonVisual4 = 31620;
+        public const uint BlueScreen = 31611;
+        public const uint BlueScreenSuccess = 31612;
+
         // -- Solar Ray --
         public const uint SolarRay = 33196;
         public const uint SolarRay_7B01 = 31489;

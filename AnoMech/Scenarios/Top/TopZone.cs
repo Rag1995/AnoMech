@@ -16,6 +16,9 @@ public sealed class TopZone : IZone
     // P3's. Its track is the one the director switches to during the transition.
     public static readonly Phase P3 = new(Instance, "P3", 78, BgmId.TopP3,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x0A] = 1 });
+    // UNVERIFIED: P4's weather, arena state and BGM; they follow P3's.
+    public static readonly Phase P4 = new(Instance, "P4", 78, BgmId.TopP3,
+        arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x0A] = 1 });
     public static readonly Phase P5 = new(Instance, "P5", 174, BgmId.TopP5);
     public static readonly Phase P6 = new(Instance, "P6", 175, BgmId.TopP6);
 
