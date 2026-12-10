@@ -13,8 +13,9 @@ namespace AnoMech.Scenarios.Tea.I1LimitCut;
 // more, 5/6 one more, 7/8 one more. Each pair stands on one radius, at right angles to the way the
 // party runs: the odd number on the outside facing straight out, so Cruise Chaser warps in between
 // and Alpha Sword goes off the edge; the even number inside, facing him, so the charge goes
-// straight through the centre. The rest pass behind (inside) his Alpha Sword, wait out the even
-// number's charge, and gather south-west of the 5/6 line before the last pair.
+// straight through the centre. The rest run on with the blasters, behind (inside) his Alpha Sword;
+// 1/2 sprint after the party once done, and the party runs straight past 7/8 to the blaster spot
+// 45° beyond them rather than waiting short of them.
 public sealed class TeaI1LimitCut1211Ai : IScenarioAi<TeaI1LimitCutState>
 {
     public string Name => "1211";
@@ -25,8 +26,6 @@ public sealed class TeaI1LimitCut1211Ai : IScenarioAi<TeaI1LimitCutState>
     private const float EvenRadius = 13f;
     private const float RunRadius = 15f;
     private const float RunUpRadius = 15.5f;
-    private const float StepAsideRadius = 16.5f;
-    private const float GatherRadius = 17.5f;
 
     // Degrees clockwise of the party's first blaster. A blaster and Cruise Chaser's hits take who is
     // under them as they start, so each move leaves just after the one it waits for.
@@ -34,8 +33,9 @@ public sealed class TeaI1LimitCut1211Ai : IScenarioAi<TeaI1LimitCutState>
     private const float ThreeFour = 135f;
     private const float FiveSix = 180f;
     private const float SevenEight = 225f;
-    private const float OneTwoWaitOutThreeFour = 112f;
-    private const float Gather = 202f;
+    // Beside 7/8 until the blaster 45° on is spent, then onto it.
+    private const float PastSevenEight = 228f;
+    private const float Beyond = 270f;
 
     private TeaI1LimitCutState state = null!;
     private SimWorld world = null!;
@@ -60,26 +60,29 @@ public sealed class TeaI1LimitCut1211Ai : IScenarioAi<TeaI1LimitCutState>
         FaceOut(12.93f, 3, ThreeFour);
         world.Events.Add(14.10f, () => FaceCruiseChaser(2));
 
-        // 1 and 2 stop short of 3's Alpha Sword and clear of 4's charge.
-        ai.Move(15.17f, () => Numbers(n => n <= 2 ? At(OneTwoWaitOutThreeFour, StepAsideRadius) : null), Exact);
+        // 1 and 2 sprint after the party.
+        ai.Move(15.17f, () => Numbers(n => n <= 2 ? At(ThreeFour, RunRadius) : null), Exact, sprint: true);
         ai.Kbi(15.31f, [Number(3)]);
         ai.Kbi(16.80f, [Number(4)]);
 
         // The second blasters reach the 5/6 spot; on as soon as it's spent.
-        ai.Move(17.28f, () => Numbers(n => n switch { 5 => At(FiveSix, OddRadius), 6 => At(FiveSix, EvenRadius), >= 7 => At(FiveSix, RunUpRadius), _ => null }), Exact);
+        ai.Move(17.28f, () => Numbers(n => n switch { 5 => At(FiveSix, OddRadius), 6 => At(FiveSix, EvenRadius), >= 7 or <= 2 => At(FiveSix, RunUpRadius), _ => null }), Exact);
         FaceOut(17.28f, 5, FiveSix);
         world.Events.Add(19.10f, () => FaceCruiseChaser(4));
         ai.Kbi(19.95f, [Number(5)]);
 
-        ai.Move(19.52f, () => Numbers(n => n switch { 7 => At(SevenEight, OddRadius), 8 => At(SevenEight, EvenRadius), _ => null }), Exact);
+        ai.Move(19.52f, () => Numbers(n => n switch { 7 => At(SevenEight, OddRadius), 8 => At(SevenEight, EvenRadius), <= 2 => At(PastSevenEight, RunUpRadius), _ => null }), Exact);
         FaceOut(19.52f, 7, SevenEight);
-        // After 4's charge: 1-4 behind 5's Alpha Sword to the gathering spot.
-        ai.Move(19.83f, () => Numbers(n => n <= 4 ? At(Gather, GatherRadius) : null), Exact);
+        // After 4's charge, 3 and 4 straight to where the party is going.
+        ai.Move(19.83f, () => Numbers(n => n is 3 or 4 ? At(Beyond, RunRadius) : null), Exact);
+        ai.Move(21.70f, () => Numbers(n => n <= 2 ? At(Beyond, RunRadius) : null), Exact);
         ai.Kbi(21.42f, [Number(6)]);
 
         world.Events.Add(23.60f, () => FaceCruiseChaser(6));
         ai.Kbi(24.58f, [Number(7)]);
-        ai.Move(24.45f, () => Numbers(n => n is 5 or 6 ? At(Gather, GatherRadius) : null), Exact);
+        // Round the outside of the centre blaster.
+        ai.Move(24.45f, () => Numbers(n => n is 5 or 6 ? At(PastSevenEight, RunUpRadius) : null), Exact);
+        ai.Move(26.10f, () => Numbers(n => n is 5 or 6 ? At(Beyond, RunRadius) : null), Exact);
         ai.Kbi(26.05f, [Number(8)]);
         world.Events.Add(28.20f, () => FaceCruiseChaser(8));
 
