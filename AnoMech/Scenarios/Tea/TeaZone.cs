@@ -27,7 +27,7 @@ public sealed class TeaZone : IZone
     public ushort ItemLevel => TeaConstants.ItemLevel;
 
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
-        [new WaymarkLayout("PF Trines", TeaConstants.PfTrinesWaymarks)];
+        [new WaymarkLayout("PF Trines", TeaConstants.PfTrinesWaymarks), TeaJpWaymarks.Layout];
 
     public DutyInitData DutyInitData => TeaReplayData.DutyInitData;
 

@@ -86,7 +86,8 @@ public sealed class TeaI1LimitCut1211Ai : IScenarioAi<TeaI1LimitCutState>
         ai.Move(29.10f, () => AiMove.All(Vector2.Zero));
     }
 
-    private float FirstBlaster() => state.FirstBlasterAxis switch { 0 => 0f, 1 => 45f, 2 => 270f, _ => 315f };
+    // Lily Doll's TEA macro: 東西スタートの場合、東側優先. Otherwise the northern blaster.
+    private float FirstBlaster() => state.FirstBlasterAxis switch { 0 => 0f, 1 => 45f, 2 => 90f, _ => 315f };
 
     private Vector2 At(float clockwiseOfFirst, float radius)
     {
