@@ -28,7 +28,8 @@ public sealed class TeaI1LimitCut1211Ai : IScenarioAi<TeaI1LimitCutState>
     private const float StepAsideRadius = 16.5f;
     private const float GatherRadius = 17.5f;
 
-    // Degrees clockwise of the party's first blaster.
+    // Degrees clockwise of the party's first blaster. A blaster and Cruise Chaser's hits take who is
+    // under them as they start, so each move leaves just after the one it waits for.
     private const float OneTwo = 45f;
     private const float ThreeFour = 135f;
     private const float FiveSix = 180f;
@@ -46,43 +47,43 @@ public sealed class TeaI1LimitCut1211Ai : IScenarioAi<TeaI1LimitCutState>
         var ai = new AiManager(world);
 
         ai.Move(0.3f, () => AiMove.All(Vector2.Zero));
-        // Onto the first blaster's spot as it goes off.
-        ai.Move(6.95f, () => Numbers(n => At(0f, RunRadius)), Exact);
+        // Onto the first blaster's spot as it goes off, just short of the second.
+        ai.Move(6.30f, () => Numbers(n => At(-5f, RunUpRadius)), Exact);
 
-        ai.Move(9.15f, () => Numbers(n => n switch { 1 => At(OneTwo, OddRadius), 2 => At(OneTwo, EvenRadius), _ => At(OneTwo, RunRadius) }), Exact);
-        FaceOut(9.15f, 1, OneTwo);
+        ai.Move(8.52f, () => Numbers(n => n switch { 1 => At(OneTwo, OddRadius), 2 => At(OneTwo, EvenRadius), _ => At(OneTwo, RunRadius) }), Exact);
+        FaceOut(8.52f, 1, OneTwo);
         ai.Kbi(10.64f, [Number(1)]);
-        ai.Move(11.35f, () => Numbers(n => n >= 3 ? At(90f, RunRadius) : null), Exact);
+        ai.Move(10.72f, () => Numbers(n => n >= 3 ? At(90f, RunRadius) : null), Exact);
         ai.Kbi(12.14f, [Number(2)]);
 
-        ai.Move(13.55f, () => Numbers(n => n switch { 3 => At(ThreeFour, OddRadius), 4 => At(ThreeFour, EvenRadius), >= 5 => At(ThreeFour, RunRadius), _ => null }), Exact);
-        FaceOut(13.55f, 3, ThreeFour);
+        ai.Move(12.93f, () => Numbers(n => n switch { 3 => At(ThreeFour, OddRadius), 4 => At(ThreeFour, EvenRadius), >= 5 => At(ThreeFour, RunRadius), _ => null }), Exact);
+        FaceOut(12.93f, 3, ThreeFour);
         world.Events.Add(14.10f, () => FaceCruiseChaser(2));
 
         // 1 and 2 stop short of 3's Alpha Sword and clear of 4's charge.
-        ai.Move(15.70f, () => Numbers(n => n <= 2 ? At(OneTwoWaitOutThreeFour, StepAsideRadius) : null), Exact);
+        ai.Move(15.17f, () => Numbers(n => n <= 2 ? At(OneTwoWaitOutThreeFour, StepAsideRadius) : null), Exact);
         ai.Kbi(15.31f, [Number(3)]);
         ai.Kbi(16.80f, [Number(4)]);
 
         // The second blasters reach the 5/6 spot; on as soon as it's spent.
-        ai.Move(17.90f, () => Numbers(n => n switch { 5 => At(FiveSix, OddRadius), 6 => At(FiveSix, EvenRadius), >= 7 => At(FiveSix, RunUpRadius), _ => null }), Exact);
-        FaceOut(17.90f, 5, FiveSix);
+        ai.Move(17.28f, () => Numbers(n => n switch { 5 => At(FiveSix, OddRadius), 6 => At(FiveSix, EvenRadius), >= 7 => At(FiveSix, RunUpRadius), _ => null }), Exact);
+        FaceOut(17.28f, 5, FiveSix);
         world.Events.Add(19.10f, () => FaceCruiseChaser(4));
         ai.Kbi(19.95f, [Number(5)]);
 
-        ai.Move(20.15f, () => Numbers(n => n switch { 7 => At(SevenEight, OddRadius), 8 => At(SevenEight, EvenRadius), _ => null }), Exact);
-        FaceOut(20.15f, 7, SevenEight);
+        ai.Move(19.52f, () => Numbers(n => n switch { 7 => At(SevenEight, OddRadius), 8 => At(SevenEight, EvenRadius), _ => null }), Exact);
+        FaceOut(19.52f, 7, SevenEight);
         // After 4's charge: 1-4 behind 5's Alpha Sword to the gathering spot.
-        ai.Move(20.35f, () => Numbers(n => n <= 4 ? At(Gather, GatherRadius) : null), Exact);
+        ai.Move(19.83f, () => Numbers(n => n <= 4 ? At(Gather, GatherRadius) : null), Exact);
         ai.Kbi(21.42f, [Number(6)]);
 
         world.Events.Add(23.60f, () => FaceCruiseChaser(6));
         ai.Kbi(24.58f, [Number(7)]);
-        ai.Move(24.97f, () => Numbers(n => n is 5 or 6 ? At(Gather, GatherRadius) : null), Exact);
+        ai.Move(24.45f, () => Numbers(n => n is 5 or 6 ? At(Gather, GatherRadius) : null), Exact);
         ai.Kbi(26.05f, [Number(8)]);
         world.Events.Add(28.20f, () => FaceCruiseChaser(8));
 
-        ai.Move(29.65f, () => AiMove.All(Vector2.Zero));
+        ai.Move(29.10f, () => AiMove.All(Vector2.Zero));
     }
 
     private float FirstBlaster() => state.FirstBlasterAxis switch { 0 => 0f, 1 => 45f, 2 => 270f, _ => 315f };
