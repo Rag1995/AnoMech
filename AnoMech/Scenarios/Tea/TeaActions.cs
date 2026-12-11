@@ -159,4 +159,55 @@ public static class TeaActions
         Effects = [Damage(split: Distribution.Stack(8))],
         Timing = new() { ImpactDelay = 1.10f },
     };
+
+    // -- P4 Fate Calibration α --
+    // UNVERIFIED: the impact delays.
+    public static readonly EnemyAction SacramentAlpha = new(ActionId.SacramentAlpha)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "a Sacrament from an Alexander that wasn't the safe one",
+    };
+
+    // 30y around the holder; anyone else in it dies.
+    public static readonly EnemyAction PlaintOfObloquy = new(ActionId.PlaintOfObloquy)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [On(OnlyCastTarget, Damage()), On(ExceptCastTarget, Damage(Lethal))],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "inside the Defamation's 30y",
+    };
+
+    public static readonly EnemyAction PlaintOfSeverity = new(ActionId.PlaintOfSeverity)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(), ApplyStatus(StatusId.MagicVulnerabilityUp, 3f, amplitude: 88)],
+        Timing = new() { ImpactDelay = 0.3f },
+    };
+
+    // UNVERIFIED: an Aggravated Assault in it dies to the vulnerability Plaint of Severity left.
+    public static readonly EnemyAction PlaintOfSolidarity = new(ActionId.PlaintOfSolidarity)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicallyVulnerable, split: Distribution.Stack(3))],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "the Shared Sentence takes three and no Aggravated Assault",
+    };
+
+    public static readonly EnemyAction OrdainedMotionFail = new(ActionId.OrdainedMotionFail)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.3f },
+        DeathExplanation = "standing still through Ordained Motion",
+    };
+
+    public static readonly EnemyAction OrdainedStillnessFail = new(ActionId.OrdainedStillnessFail)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.3f },
+        DeathExplanation = "moving or acting through Ordained Stillness",
+    };
 }

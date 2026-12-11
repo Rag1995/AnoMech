@@ -24,6 +24,7 @@
 - 絕境龍詩戰爭 P6 邪念之炎（Wroth Flames）：JP · Lily Doll（優先順序排列，日服野良）
 - 絕境龍詩戰爭場標：JP · Lily Doll（在主視窗「Waymarks」下拉選單選擇）
 - 絕境亞歷山大討滅戰 第一次 Limit Cut（サイコロ）：1211（Mana DC 常用打法，東西起跑時東側優先）
+- 絕境亞歷山大討滅戰 P4 未來觀測α（Fate Calibration α）：新場景＋JP · Lily Doll（名誉罰去安全亞歷山大側，集団罰＋無罰左、加重罰右；真人的動／停會判定）
 - 絕境亞歷山大討滅戰場標：JP · Mana（在主視窗「Waymarks」下拉選單選擇）
 
 ## 安裝（衛月 / Dalamud）
