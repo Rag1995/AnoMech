@@ -428,6 +428,119 @@ public static class TopActions
         Effects = [Damage(MagicVulns), ApplyMagicVuln(1.96f)],
     };
 
+    // -- P6 Alpha Omega --
+    public static readonly EnemyAction CosmoMemory = new(ActionId.CosmoMemory)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Effects = [Damage(MagicVulns)],
+    };
+
+    public static readonly EnemyAction AlphaOmegaAutoAttack = Shown(ActionId.AlphaOmegaAutoAttack);
+
+    // The two autos: on first enmity and on whoever is furthest.
+    public static readonly EnemyAction AlphaOmegaAutoAttackHit = new(ActionId.Unknown7ddf)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.5f },
+        Effects = [Damage(MagicVulns), ApplyMagicVuln(2f)],
+    };
+
+    public static readonly EnemyAction CosmoDive = new(ActionId.CosmoDive)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+    };
+
+    // The two nearest.
+    public static readonly EnemyAction CosmoDiveTankbuster = new(ActionId.CosmoDive_7BA7)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.5f },
+        Effects = [Damage(MagicVulns, TankBuster), ApplyMagicVuln(2f)],
+    };
+
+    // The furthest, for six.
+    public static readonly EnemyAction CosmoDiveStack = new(ActionId.CosmoDive_7BA8)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.5f },
+        Effects = [Damage(MagicVulns, split: Stack(6))],
+    };
+
+    public static readonly EnemyAction UnlimitedWaveCannon = new(ActionId.UnlimitedWaveCannon)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+    };
+
+    // The exaflares: an 8y circle at the edge, then one 8y on every second, across the arena.
+    public static readonly EnemyAction UnlimitedExaflare = new(ActionId.WaveCannon_7BAD)
+    {
+        Cast = new() { AnimationLock = 1.1f, OmenDelay = 4f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.3f },
+        Effects = [Damage(Lethal)],
+    };
+
+    public static readonly EnemyAction UnlimitedExaflareStep = new(ActionId.WaveCannon_7BAE)
+    {
+        Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.3f },
+        Effects = [Damage(Lethal)],
+    };
+
+    // 6y under everyone, six times, 2s apart.
+    public static readonly EnemyAction UnlimitedPuddle = new(ActionId.WaveCannon_7BAF)
+    {
+        Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.3f },
+        Effects = [Damage(Lethal)],
+    };
+
+    public static readonly EnemyAction CosmoMeteor = new(ActionId.CosmoMeteor)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+    };
+
+    public static readonly EnemyAction CosmoMeteorVisual = Shown(ActionId.CosmoMeteorVisual);
+
+    public static readonly EnemyAction CosmoMeteorPuddle = new(ActionId.CosmoMeteorPuddle)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.3f },
+        Effects = [Damage(Lethal)],
+    };
+
+    public static readonly EnemyAction CosmoMeteorSpread = new(ActionId.CosmoMeteorSpread)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.5f },
+        Effects = [Damage(MagicVulns), ApplyMagicVuln(2f)],
+    };
+
+    public static readonly EnemyAction CosmoMeteorStack = new(ActionId.CosmoMeteorStack)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.5f },
+        Effects = [Damage(MagicVulns, split: Stack(5))],
+    };
+
+    // UNVERIFIED: falloff damage, not judged.
+    public static readonly EnemyAction CosmoMeteorFlare = new(ActionId.CosmoMeteorFlare)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.5f },
+        Effects = [Damage(Harmless)],
+    };
+
+    public static readonly EnemyAction MagicNumber = new(ActionId.MagicNumber)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Effects = [Damage(MagicVulns)],
+    };
+
+    public static readonly EnemyAction RunMi = new(ActionId.RunMi)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+    };
+
     public static readonly EnemyAction WaveCannonWildCharge = new(ActionId.WaveCannonWildCharge)
     {
         Cast = new() { AnimationLock = 4.1f },

@@ -22,6 +22,7 @@ using AnoMech.Scenarios.Top.P5Omega;
 using AnoMech.Scenarios.Top.P5Sigma;
 using AnoMech.Scenarios.Tea.I1LimitCut;
 using AnoMech.Scenarios.Tea.P3Wormhole;
+using AnoMech.Scenarios.Top.P6AlphaOmega;
 using AnoMech.Scenarios.Top.P6WaveCannon2;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
 using AnoMech.Scenarios.Umad;
@@ -109,6 +110,10 @@ public sealed class ScenarioCatalog
         new TopP5SigmaScenario(),
         new TopP5OmegaScenario(),
         new TopP6WaveCannon2Scenario(),
+        new TopP6AlphaOmegaFullScenario(),
+        new TopP6FromFirstUnlimitedScenario(),
+        new TopP6FromSecondUnlimitedScenario(),
+        new TopP6FromCosmoMeteorScenario(),
         new DsrP3NidhoggScenario(),
         new DsrP5DeathOfTheHeavensScenario(),
         new DsrP6WrothFlamesScenario(),
