@@ -75,6 +75,8 @@ public static class TopConstants
         public const uint RocketPunchYellow = 15709;  // 0x3D5D — RocketPunch1 (color 0)
         public const uint RocketPunchBlue = 15710;    // 0x3D5E — RocketPunch2 (color 1)
         public const uint AlphaOmega = 15725;         // 0x3D6D — P6 Alpha Omega boss
+        public const uint CosmoMeteor = 15726;        // P6 Cosmo Meteor adds, the ranged limit break's
+        public const uint CosmoComet = 15727;         // P6 Cosmo Comet adds, the caster limit break's
         public const uint OmegaReconfigured = 15717;  // P3 boss
     }
 
@@ -113,6 +115,8 @@ public static class TopConstants
         public const uint RocketPunch = 7696;
         public const uint RearPowerUnit = 7639;
         public const uint AlphaOmega = 12256;
+        public const uint CosmoMeteor = 12259;
+        public const uint CosmoComet = 12260;
     }
 
     public static class BattleTalkId
@@ -311,10 +315,25 @@ public static class TopConstants
         public const uint AlphaOmegaAutoAttack = 31747;            // 0x7C03
         public const uint Unknown7ddf = 32223;                      // 0x7DDF
         public const uint Inhale = 32337;                           // 0x7E51
+        public const uint CosmoMeteor = 31664;
+        public const uint CosmoMeteorVisual = 31665;
+        public const uint CosmoMeteorPuddle = 31666;                // 10y circle on everyone, 4s
+        public const uint CosmoMeteorStack = 31667;                 // 6y stack
+        public const uint CosmoMeteorFlare = 31668;
+        public const uint CosmoMeteorSpread = 32699;                // 5y circle on four players
+        public const uint MagicNumber = 31670;
+        public const uint RunMi = 31648;                            // Run: ****mi*, the last cast
     }
 
     public static class StatusId
     {
+        public const ushort MagicNumber = 3532;                     // P6: a healer limit break takes it off
+        // The tank LB3s' party-wide guards.
+        public const ushort LastBastion = 196;
+        public const ushort LandWaker = 863;
+        public const ushort DarkForce = 864;
+        public const ushort GunmetalSoul = 1931;
+
         public const ushort QuickeningDynamis = 3444;               // TOP-wide stack buff
         public const ushort VulnerabilityUp = 3366;                 // generic damage-taken-up
         public const ushort MagicVulnerabilityUp = 2941;
@@ -399,6 +418,7 @@ public static class TopConstants
         public const uint PlaystationO = 416;
         public const uint PlaystationTr = 417;
         public const uint WaveCannon = 244;
+        public const uint CosmoMeteorFlare = 346;
 
         public static readonly IReadOnlyList<uint> Playstation = [PlaystationX, PlaystationSq, PlaystationO, PlaystationTr];
     }
