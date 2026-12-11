@@ -29,6 +29,9 @@ public static class TeaConstants
         public const uint SteamChakram = 11341;
         public const uint CruiseChaser = 11342;
         public const uint AlexanderPrime = 11347;
+        public const uint PerfectAlexander = 11349;
+        // A party member's future self, tethered to them through Fate Calibration α.
+        public const uint FateProjection = 11350;
     }
 
     public static class BNpcNameId
@@ -37,6 +40,7 @@ public static class TeaConstants
         public const uint SteamChakram = 9217;
         public const uint CruiseChaser = 9218;
         public const uint AlexanderPrime = 9220;
+        public const uint PerfectAlexander = 9042;
     }
 
     public static class BNpcLayoutId
@@ -88,6 +92,32 @@ public static class TeaConstants
         public const uint Repentance3 = 18535;
         public const uint Confession = 18538;
         public const uint IncineratingHeat = 19025;
+
+        // P4 Fate Calibration α, after BossMod Reborn's TEA module.
+        public const uint FateProjectionAlpha = 18555;
+        public const uint FateCalibrationAlpha = 18556;
+        // Played out on the projections while Fate Calibration α casts.
+        public const uint FateOrdained1 = 18584;
+        public const uint FateMotion1 = 19213;
+        public const uint FateStillness1 = 19214;
+        public const uint FateDefamation = 18596;
+        public const uint FateAggravatedAssault = 18597;
+        public const uint FateSharedSentence = 18598;
+        public const uint FateOrdained2 = 18858;
+        public const uint FateMotion2 = 18585;
+        public const uint FateStillness2 = 18586;
+        public const uint FateSacrament = 18591;
+        // And on the party once it ends.
+        public const uint ResolveOrdainedMotion = 18859;
+        public const uint ResolveOrdainedStillness = 18860;
+        public const uint SacramentAlpha = 18569;
+        public const uint PlaintOfObloquy = 18528;
+        public const uint PlaintOfSeverity = 18529;
+        public const uint PlaintOfSolidarity = 18530;
+        public const uint OrdainedMotionFail = 18560;
+        public const uint OrdainedStillnessFail = 18561;
+        public const uint OrdainedMotionSuccess = 19039;
+        public const uint OrdainedStillnessSuccess = 19040;
     }
 
     public static class StatusId
@@ -105,6 +135,11 @@ public static class TeaConstants
     {
         public const uint Enumeration = 65;
         public const uint IncineratingHeat = 93;
+    }
+
+    public static class TetherId
+    {
+        public const ushort FateProjection = 98;
     }
 
     public static class KnockbackId

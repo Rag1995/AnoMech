@@ -20,6 +20,13 @@ public sealed class TeaZone : IZone
         world.Map.DirectorUpdate(0x40000007, 0x0, 0x1);
     });
 
+    // UNVERIFIED: Perfect Alexander's own track and weather; P3's floor stays.
+    public static readonly Phase P4 = new(Instance, "P4", Weather.BeyondTime, Bgm.P3, init: world =>
+    {
+        world.Map.AddEffect(0x00010001, 2);
+        world.Map.DirectorUpdate(0x40000007, 0x0, 0x1);
+    });
+
     public string Name => "The Epic of Alexander";
     public uint TerritoryId => 887;
     public Vector3 Origin => new(100f, 0f, 100f);

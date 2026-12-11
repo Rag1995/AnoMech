@@ -23,6 +23,7 @@ using AnoMech.Scenarios.Top.P5Omega;
 using AnoMech.Scenarios.Top.P5Sigma;
 using AnoMech.Scenarios.Tea.I1LimitCut;
 using AnoMech.Scenarios.Tea.P3Wormhole;
+using AnoMech.Scenarios.Tea.P4FateAlpha;
 using AnoMech.Scenarios.Top.P6AlphaOmega;
 using AnoMech.Scenarios.Top.P6WaveCannon2;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
@@ -122,6 +123,7 @@ public sealed class ScenarioCatalog
         new DsrP7ExaflaresEdgeScenario(),
         new TeaI1LimitCutScenario(),
         new TeaP3WormholeScenario(),
+        new TeaP4FateAlphaScenario(),
         new UwuP3TitanGaolsScenario(),
         new UltimatePredationScenario(),
         new UltimateAnnihilationScenario(),
