@@ -20,11 +20,14 @@ public sealed class TeaZone : IZone
         world.Map.DirectorUpdate(0x40000007, 0x0, 0x1);
     });
 
-    // UNVERIFIED: Perfect Alexander's own track and weather; P3's floor stays.
-    public static readonly Phase P4 = new(Instance, "P4", Weather.BeyondTime, Bgm.P3, init: world =>
+    // The arena as Divine Judgment leaves it: the floor's map effects played as the transition plays
+    // them. After upstream's P4 before it was trimmed (7835a6e^).
+    public static readonly Phase P4 = new(Instance, "P4", Weather.FairSkiesP4, Bgm.P4, init: world =>
     {
-        world.Map.AddEffect(0x00010001, 2);
-        world.Map.DirectorUpdate(0x40000007, 0x0, 0x1);
+        world.Map.AddEffect(0x00080004, 2);
+        world.Map.AddEffect(0x00020001, 5);
+        world.Map.AddEffect(0x00020001, 3);
+        world.Map.AddEffect(0x00020001, 4);
     });
 
     public string Name => "The Epic of Alexander";

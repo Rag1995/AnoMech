@@ -34,6 +34,8 @@ public sealed class TeaP4FateAlphaScenario : IScenario
     public IReadOnlyList<IScenarioAi> AiStrats => [new TeaP4FateAlphaJpAi()];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
+    // UNVERIFIED: Fate Projection α comes about this far into P4's track, counted from cactbot's P4 sync.
+    public float BgmSecondsAtStart => 52.6f;
 
     private readonly TeaP4FateAlphaSettingsWindow settingsWindow = new();
     private SimWorld world = null!;
@@ -60,6 +62,9 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         world.Events.Add(0f, () => perfectAlexander?.Cast(ActionId.FateProjectionAlpha));
         world.Events.Add(6.2f, Project);
         world.Events.Add(CalibrationStarts, () => perfectAlexander?.Cast(ActionId.FateCalibrationAlpha));
+        // UNVERIFIED: the future's sky for as long as Fate Calibration α casts.
+        world.Events.Add(CalibrationStarts, () => world.Map.SetWeather(Weather.FateProjection));
+        world.Events.Add(CalibrationEnds, () => world.Map.SetWeather(Weather.FairSkiesP4));
 
         // The future, on the projections.
         world.Events.Add(13.0f, SpawnClones);

@@ -161,6 +161,10 @@ public static class TeaConstants
         // Also named Fair Skies; the weather from J Kick on.
         public const byte FairSkiesP2 = 105;
         public const byte BeyondTime = 71;
+        // Also named Fair Skies; the P4 sky.
+        public const byte FairSkiesP4 = 108;
+        // While the projections live out the future.
+        public const byte FateProjection = 132;
     }
 
     public static class Bgm
@@ -168,6 +172,7 @@ public static class TeaConstants
         public const ushort P1 = 706;
         public const ushort P2 = 723;
         public const ushort P3 = 725;
+        public const ushort P4 = 726;
     }
 
     // MapEffect slots 1..7 as every restart sets them.
