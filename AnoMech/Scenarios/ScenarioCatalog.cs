@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AnoMech.Scenarios.Dsr.P3Nidhogg;
 using AnoMech.Scenarios.Dsr.P5DeathOfTheHeavens;
+using AnoMech.Scenarios.Dsr.P5WrathOfTheHeavens;
 using AnoMech.Scenarios.Dsr.P6WrothFlames;
 using AnoMech.Scenarios.Dsr.P7ExaflaresEdge;
 using AnoMech.Scenarios.Fru.P2DiamondDust;
@@ -115,6 +116,7 @@ public sealed class ScenarioCatalog
         new TopP6FromSecondUnlimitedScenario(),
         new TopP6FromCosmoMeteorScenario(),
         new DsrP3NidhoggScenario(),
+        new DsrP5WrathOfTheHeavensScenario(),
         new DsrP5DeathOfTheHeavensScenario(),
         new DsrP6WrothFlamesScenario(),
         new DsrP7ExaflaresEdgeScenario(),
