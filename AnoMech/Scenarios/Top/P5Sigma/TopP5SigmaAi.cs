@@ -20,6 +20,7 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
 
     protected TopP5SigmaState state = null!;
     protected RoleList markingsOrder = null!;
+    protected virtual float WaveCannonMoveAt => 20f;
 
     public void Run(TopP5SigmaState s, SimWorld world)
     {
@@ -30,7 +31,7 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
 
         ai.Move(0.5f, InitialPositions);
         ai.Move(14.1f, Lineup);
-        ai.Move(20f, WaveCannonSpread, arrivalTime: 29f);
+        ai.Move(WaveCannonMoveAt, WaveCannonSpread, arrivalTime: 29f);
         ai.Move(32f, KnockbackPrePosition);
         ai.Move(36f, KnockbackPosition, jitter: 0.1f, arrivalTime: 39.5f);
         ai.Move(41.5f, TowerPositions, jitter: 0.1f);
@@ -108,7 +109,7 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
         ];
     }
 
-    private IAiMove KnockbackPrePosition()
+    protected virtual IAiMove KnockbackPrePosition()
     {
         return AiMove.Create(
             new(0f, -4f),     // N (absolute)

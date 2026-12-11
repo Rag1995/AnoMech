@@ -15,7 +15,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
 
     protected TopP5OmegaState state = null!;
 
-    private RoleList? helloWorld1;
+    protected RoleList? helloWorld1;
 
     public void Run(TopP5OmegaState s, SimWorld world)
     {
@@ -31,7 +31,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
         // comment) and broadcast, not rolled here -- this Ai runs identically for the host's
         // bots and a peer's own replay, and a live status read + shuffle would let the two
         // diverge on who stands where.
-        ai.Automarker(47f, () => HelloWorldMarkers(state.HelloWorld2, 2));
+        ai.Automarker(47f, () => HelloWorldMarkers(HelloWorld2Order(state.HelloWorld2), 2));
         ai.Move(48f, GatherMiddle, jitter: 0f);
         ai.Move(53f, HelloWorld2Pos, arrivalTime: 57f);
         ai.Move(62f, InitialPositions);
@@ -76,7 +76,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
         };
     }
 
-    private IAiMove HelloWorld1Pos()
+    protected virtual IAiMove HelloWorld1Pos()
     {
         return AiMove.Create(
             new(10f, 0),
@@ -104,7 +104,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
             new (0, 0),
             new (0, 0)
         )
-        .Assignments(state.HelloWorld2)
+        .Assignments(HelloWorld2Order(state.HelloWorld2))
         .ApplyPositions(state.BettleSpawnDirection.Apply);
     }
 
@@ -120,7 +120,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
             new (4, 19f),
             new (19f, 0)
         )
-        .Assignments(state.HelloWorld2)
+        .Assignments(HelloWorld2Order(state.HelloWorld2))
         .ApplyPositions(state.BettleSpawnDirection.Apply);
     }
 
@@ -150,6 +150,10 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
     {
         move.MultiplyX(state.MonitorSide.Mul);
     }
+
+    // The second Hello World's seats as the host dealt them: the two debuffed, the two tethers, the
+    // four jumps. A strat can reorder within the groups.
+    protected virtual IReadOnlyList<PartyRole>? HelloWorld2Order(IReadOnlyList<PartyRole>? roles) => roles;
 
     protected virtual RoleList solveHelloWorld1(SimParty party)
     {
