@@ -48,13 +48,13 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         ai.Move(61.0f, BreakLastTether);
     }
 
-    protected void Swap01(IAiRoles s)
+    protected virtual void Swap01(IAiRoles s)
     {
         if (state.FistColors[0] == state.FistColors[2])
             s.ByPosition(0, 1);
     }
 
-    protected void Swap45(IAiRoles s)
+    protected virtual void Swap45(IAiRoles s)
     {
         if (state.FistColors[4] == state.FistColors[6])
             s.ByPosition(4, 5);
@@ -125,7 +125,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         ).NaturalOrder();
     }
 
-    private IAiMove TetherPrePosition()
+    protected virtual IAiMove TetherPrePosition()
     {
         return AiMove.Create(
             new(-6f, -3f),
@@ -141,7 +141,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         .ApplyPositions(AdjustEyePosition);
     }
 
-    private IAiMove FistResolveSlots()
+    protected virtual IAiMove FistResolveSlots()
     {
         return AiMove.Create(
             new Vector2(-10f, -3f),
@@ -158,7 +158,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         .ApplyPositions(AdjustEyePosition);
     }
 
-    private IAiMove TetherResolveStep()
+    protected virtual IAiMove TetherResolveStep()
     {
         return AiMove.Create(
             null, null,
@@ -188,7 +188,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         .ApplyPositions(AdjustEyePosition);
     }
 
-    private IAiMove HyperPulseDodge()
+    protected virtual IAiMove HyperPulseDodge()
     {
         return AiMove.Create(
             new(0, 1f), 
@@ -205,7 +205,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         .ApplyPositions(BeyondDefence, PlayerMonitorOffset, OmegaMonitorSafeSide, AdjustEyePosition);
     }
 
-    private IAiMove MonitorPositions()
+    protected virtual IAiMove MonitorPositions()
     {
         return AiMove.Create(
             null, null, null, null,
@@ -264,7 +264,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
-    private IAiMove ReturnToMiddle()
+    protected virtual IAiMove ReturnToMiddle()
     {
         return AiMove.Create(
             new(-0.7f, 5.7f),
@@ -287,7 +287,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
             .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
-    private IAiMove BreakLastTether()
+    protected virtual IAiMove BreakLastTether()
     {
         return AiMove.Create(
             null, null, null, null, null, null,
