@@ -34,6 +34,8 @@ public sealed class TeaP4FateAlphaScenario : IScenario
     public IReadOnlyList<IScenarioAi> AiStrats => [new TeaP4FateAlphaJpAi()];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
+    // UNVERIFIED: Fate Projection α comes about this far into P4's track, counted from cactbot's P4 sync.
+    public float BgmSecondsAtStart => 52.6f;
 
     private readonly TeaP4FateAlphaSettingsWindow settingsWindow = new();
     private SimWorld world = null!;
@@ -42,6 +44,7 @@ public sealed class TeaP4FateAlphaScenario : IScenario
     private SimEnemy? perfectAlexander;
     private readonly SimEnemy?[] clones = new SimEnemy?[4];
     private readonly Dictionary<PartyRole, SimEnemy> projections = new();
+    private Rng wanderRng = Rng.Detached;
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -50,6 +53,7 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         state = new TeaP4FateAlphaState(world.Rng, party, settingsWindow.Overrides);
         Array.Clear(clones);
         projections.Clear();
+        wanderRng = world.Rng.Fork("projections");
         DiagnosticLog.Info($"[TeaP4FateAlpha] Roll: {(state.FirstMotion ? "motion" : "stillness")} then {(state.SecondMotion ? "motion" : "stillness")}, "
                            + $"safe Alexander {state.SafeClone}, punishments {string.Join(" ", PerRole.All.Select(r => $"{r}={state.DebuffOf(r)}"))}.");
 
@@ -59,7 +63,12 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         world.Events.Add(0f, SpawnPerfectAlexander);
         world.Events.Add(0f, () => perfectAlexander?.Cast(ActionId.FateProjectionAlpha));
         world.Events.Add(6.2f, Project);
+        for (var t = 6.6f; t < ProjectionsGone; t += WanderEvery)
+            world.Events.Add(t, Wander);
         world.Events.Add(CalibrationStarts, () => perfectAlexander?.Cast(ActionId.FateCalibrationAlpha));
+        // UNVERIFIED: the future's sky for as long as Fate Calibration α casts.
+        world.Events.Add(CalibrationStarts, () => world.Map.SetWeather(Weather.FateProjection));
+        world.Events.Add(CalibrationEnds, () => world.Map.SetWeather(Weather.FairSkiesP4));
 
         // The future, on the projections.
         world.Events.Add(13.0f, SpawnClones);
@@ -84,9 +93,11 @@ public sealed class TeaP4FateAlphaScenario : IScenario
             var clone = state.SacramentOrder[k];
             world.Events.Add(23.1f + Sacraments[k] - Sacraments[0], () => clones[clone]?.Cast(ActionId.FateSacrament));
         }
-        world.Events.Add(24.8f, DespawnProjections);
+        world.Events.Add(ProjectionsGone, DespawnProjections);
 
         // The present.
+        world.Events.Add(CalibrationEnds, PerfectAlexanderLeaves);
+        // BossMod Reborn: untargetable 3s after the cast, back 5.1s after the last Sacrament.
         world.Events.Add(CalibrationEnds + 3.0f, () => perfectAlexander?.SetTargetable(false));
         world.Events.Add(FirstOrdained, () => Ordained(state.FirstMotion));
         world.Events.Add(Plaints, Plaint);
@@ -98,10 +109,16 @@ public sealed class TeaP4FateAlphaScenario : IScenario
             world.Events.Add(Sacraments[k], () => clones[clone]?.Cast(TeaActions.SacramentAlpha));
         }
         world.Events.Add(43.5f, DespawnClones);
-        world.Events.Add(46.2f, () => perfectAlexander?.SetTargetable(true));
+        world.Events.Add(Sacraments[^1] + 5.1f, PerfectAlexanderReturns);
     }
 
     public void Tick(float delta, float elapsed) { }
+
+    private const float ProjectionsGone = 24.8f;
+    // The projections wander the arena, each to a spot of its own every so often.
+    private const float WanderEvery = 1.8f;
+    private const float WanderRadius = 15f;
+    private const float WanderSpeed = 6f;
 
     public static Vector3 ClonePosition(int index) => Geometry.OnCompass(TeaP4FateAlphaState.CloneHeadings[index], TeaP4FateAlphaState.CloneRadius);
 
@@ -154,6 +171,31 @@ public sealed class TeaP4FateAlphaScenario : IScenario
             projections[role] = projection;
             world.Tether(member, projection, TetherId.FateProjection);
         }
+    }
+
+    private void Wander()
+    {
+        foreach (var projection in projections.Values)
+        {
+            var heading = 360f * wanderRng.NextSingle();
+            var radius = WanderRadius * MathF.Sqrt(wanderRng.NextSingle());
+            projection.MoveTo(Geometry.OnCompass(heading, radius), WanderSpeed);
+        }
+    }
+
+    // UNVERIFIED: the warp's look; he goes as Fate Calibration α ends.
+    private void PerfectAlexanderLeaves()
+    {
+        if (perfectAlexander is not { } boss) return;
+        boss.PlayActionTimeline(ActionTimelineId.WarpStart);
+    }
+
+    private void PerfectAlexanderReturns()
+    {
+        if (perfectAlexander is not { } boss) return;
+        boss.SetPosition(new Placement(Vector3.Zero, 0f));
+        boss.SetTargetable(true);
+        boss.PlayActionTimeline(ActionTimelineId.WarpEnd);
     }
 
     private void DespawnProjections()
