@@ -21,6 +21,18 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
     private const float TowerRouteRadius = 18f;
     private const float TetherRouteRadius = 8f;
     private const float BreakSpacing = 1f;
+    // Omega's hitbox is 12.5y; the rot pairs wait just outside it.
+    private const float OutsideBoss = 14f;
+    private const float InsideBoss = 2.5f;
+    private const float GatherAt = 9.4f;
+
+    // /p 基本散開: MT north, D3 D4 on the north intercardinals, H1 H2 west and east, D1 D2 on the
+    // south intercardinals, ST south; on the waymark ring.
+    private static readonly Dictionary<PartyRole, float> BasicSpreadHeadings = new()
+    {
+        [PartyRole.MainTank] = 0f, [PartyRole.CasterDps] = 45f, [PartyRole.ShieldHealer] = 90f, [PartyRole.MeleeDpsB] = 135f,
+        [PartyRole.OffTank] = 180f, [PartyRole.MeleeDpsA] = 225f, [PartyRole.RegenHealer] = 270f, [PartyRole.PhysRangedDps] = 315f,
+    };
 
     private TopP3HelloWorldState state = null!;
     private SimWorld world = null!;
@@ -53,7 +65,11 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
         Array.Clear(nearBrokenAt);
         var ai = new AiManager(world);
 
-        ai.Move(0.5f, GatherOnTheBoss, arrivalTime: 12f);
+        ai.Move(0.5f, BasicSpread, jitter: 0f);
+        // Once the code smells show who gets a rot: the two rot pairs cut across to the outside of
+        // Omega's hitbox before the rots land, the tethers gather inside it.
+        ai.Move(GatherAt, RotPairsOutside, jitter: 0f, sprint: true);
+        ai.Move(GatherAt, TethersInside, jitter: 0f);
         for (var r = 0; r < TopP3HelloWorldState.Rounds; r++)
         {
             var round = r;
@@ -75,9 +91,30 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
     private Vector2[] DefamationTowers(int round) => TopP3HelloWorldScenario.DefamationTowers[round];
     private Vector2[] StackTowers(int round) => TopP3HelloWorldScenario.StackTowers[round];
 
-    private IAiMove GatherOnTheBoss() => ForEachMember((pair, member) =>
+    private static IAiMove BasicSpread()
     {
-        var radius = JobOf(0, pair) is Job.NearTether or Job.FarTether ? 2.5f : 6f;
+        var roles = new List<PartyRole>();
+        var coords = new List<Vector2?>();
+        foreach (var (role, heading) in BasicSpreadHeadings)
+        {
+            var radians = float.DegreesToRadians(heading);
+            roles.Add(role);
+            coords.Add(new Vector2(MathF.Sin(radians), -MathF.Cos(radians)) * WaymarkRing);
+        }
+        return AiMove.Create(coords.ToArray()).Assignments(roles);
+    }
+
+    private static bool IsRotPair(int pair) => JobOf(0, pair) is Job.Stack or Job.Defamation;
+
+    private IAiMove RotPairsOutside() => GatherOnTheBoss(rotPairs: true);
+
+    private IAiMove TethersInside() => GatherOnTheBoss(rotPairs: false);
+
+    // Each pair toward its first towers, the pair split by who is nearer which.
+    private IAiMove GatherOnTheBoss(bool rotPairs) => ForEachMember((pair, member) =>
+    {
+        if (IsRotPair(pair) != rotPairs) return null;
+        var radius = rotPairs ? OutsideBoss : InsideBoss;
         var first = Normalize(TowerPosition(0, pair, 0)) * radius;
         var second = Normalize(TowerPosition(0, pair, 1)) * radius;
         var assignment = NearestPairAssignment(pair, first, second);
@@ -247,7 +284,7 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
             : Between(stack) * 0.7f + Perpendicular(stack) * (member == 0 ? -1.8f : 1.8f);
     }
 
-    private IAiMove ForEachMember(Func<int, int, Vector2> position)
+    private IAiMove ForEachMember(Func<int, int, Vector2?> position)
     {
         var coords = new Vector2?[8];
         var roles = new PartyRole[8];
