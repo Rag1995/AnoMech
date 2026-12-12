@@ -18,11 +18,14 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
     private const float WaymarkRing = 13.63f;
     private const float StackLean = 4.5f;
     private const float SpreadStandOff = 3f;
-    private const float TowerRouteRadius = 18f;
+    // Each rot keeps to its own lane round Omega: red hugs his 12.5y hitbox, blue goes wide, so the two
+    // never meet when one has to pass the other's towers.
+    private const float RedRouteRadius = 13.5f;
+    private const float BlueRouteRadius = 18f;
+    // The local-tether pair waits inside the hitbox, clear of the red lane.
+    private const float NearTetherWait = 8f;
     private const float TetherRouteRadius = 8f;
     private const float BreakSpacing = 1f;
-    // Omega's hitbox is 12.5y; the rot pairs wait just outside it.
-    private const float OutsideBoss = 14f;
     private const float InsideBoss = 2.5f;
     private const float GatherAt = 9.4f;
 
@@ -66,9 +69,8 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
         var ai = new AiManager(world);
 
         ai.Move(0.5f, BasicSpread, jitter: 0f);
-        // Once the code smells show who gets a rot: the two rot pairs cut across to the outside of
-        // Omega's hitbox before the rots land, the tethers gather inside it.
-        ai.Move(GatherAt, RotPairsOutside, jitter: 0f, sprint: true);
+        // The rot pairs hold their spread spots until Latent Defect shows the towers; the tethers
+        // gather inside Omega's hitbox.
         ai.Move(GatherAt, TethersInside, jitter: 0f);
         for (var r = 0; r < TopP3HelloWorldState.Rounds; r++)
         {
@@ -106,15 +108,13 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
 
     private static bool IsRotPair(int pair) => JobOf(0, pair) is Job.Stack or Job.Defamation;
 
-    private IAiMove RotPairsOutside() => GatherOnTheBoss(rotPairs: true);
-
     private IAiMove TethersInside() => GatherOnTheBoss(rotPairs: false);
 
     // Each pair toward its first towers, the pair split by who is nearer which.
     private IAiMove GatherOnTheBoss(bool rotPairs) => ForEachMember((pair, member) =>
     {
         if (IsRotPair(pair) != rotPairs) return null;
-        var radius = rotPairs ? OutsideBoss : InsideBoss;
+        var radius = InsideBoss;
         var first = Normalize(TowerPosition(0, pair, 0)) * radius;
         var second = Normalize(TowerPosition(0, pair, 1)) * radius;
         var assignment = NearestPairAssignment(pair, first, second);
@@ -124,6 +124,8 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
     private IAiMove TakeTowers(int round) => ForEachMember((pair, member) => TowerPosition(round, pair, TowerMember(round, pair, member)));
 
     private IAiMove ApproachTowers(int round, bool holdCentreRot) => RouteToTowers(round, TakeTowers(round), holdCentreRot);
+
+    private bool HasRedRot(PartyRole role) => world.Party.Get(role)?.HasStatus(StatusId.CriticalUnderflowBug) == true;
 
     private bool HasRot(PartyRole role) =>
         world.Party.Get(role) is { } p && (p.HasStatus(StatusId.CriticalUnderflowBug) || p.HasStatus(StatusId.CriticalPerformanceBug));
@@ -139,14 +141,14 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
         if (hasRot && !departuresComplete[index] && (departureTargets[index] != null || current.Length() < 7f))
         {
             var towers = JobOf(round, pair) == Job.Defamation ? DefamationTowers(round) : StackTowers(round);
-            departureTargets[index] ??= Normalize(towers[TowerMember(round, pair, member)]) * TowerRouteRadius;
+            departureTargets[index] ??= Normalize(towers[TowerMember(round, pair, member)]) * (HasRedRot(role) ? RedRouteRadius : BlueRouteRadius);
             if (Vector2.Distance(current, departureTargets[index]!.Value) > 0.3f) return departureTargets[index]!.Value;
             departuresComplete[index] = true;
         }
         if (current.Length() < 1f || Vector2.Distance(current, target) < 0.3f) return target;
         var angle = MathF.Atan2(current.X * target.Y - current.Y * target.X, Vector2.Dot(current, target));
         if (MathF.Abs(angle) < 0.2f) return target;
-        var radius = hasRot ? TowerRouteRadius : TetherRouteRadius;
+        var radius = !hasRot ? TetherRouteRadius : HasRedRot(role) ? RedRouteRadius : BlueRouteRadius;
         if (MathF.Abs(current.Length() - radius) > 0.3f) return Normalize(current) * radius;
         return Rotate(Normalize(current), Math.Clamp(angle, -0.2f, 0.2f)) * radius;
     });
@@ -280,7 +282,7 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
         var stack = StackTowers(round);
         if (round == TopP3HelloWorldState.Rounds - 1) return BesideTheStackTowers(stack, member);
         return JobOf(round, pair) == Job.NearTether
-            ? Rotate(Normalize(defamation[0] + defamation[1]), (member == 0 ? -1f : 1f) * MathF.PI / 2f) * WaymarkRing
+            ? Rotate(Normalize(defamation[0] + defamation[1]), (member == 0 ? -1f : 1f) * MathF.PI / 2f) * NearTetherWait
             : Between(stack) * 0.7f + Perpendicular(stack) * (member == 0 ? -1.8f : 1.8f);
     }
 
