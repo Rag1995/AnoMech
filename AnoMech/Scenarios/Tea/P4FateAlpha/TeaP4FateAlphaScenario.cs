@@ -115,6 +115,7 @@ public sealed class TeaP4FateAlphaScenario : IScenario
     public void Tick(float delta, float elapsed) { }
 
     private const float ProjectionsGone = 24.8f;
+    private const float TetherAfterSpawn = 0.3f;
     // The projections wander the arena, each to a spot of its own every so often.
     private const float WanderEvery = 1.8f;
     private const float WanderRadius = 15f;
@@ -154,7 +155,7 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         }
     }
 
-    // UNVERIFIED: retail dresses each projection as its player; here they are all the bots' Lalafell.
+    // Each projection is dressed as its player; this only where the player can't be read.
     private static readonly NpcAppearance ProjectionLook = new(Customize:
         [3, 1, 1, 50, 5, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0]);
 
@@ -167,9 +168,13 @@ public sealed class TeaP4FateAlphaScenario : IScenario
             if (world.SpawnEnemy(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.FateProjection, Level: Level,
                     Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.Visible,
-                    Placement: member.Placement(), Appearance: ProjectionLook)) is not { } projection) continue;
+                    Placement: member.Placement(), Appearance: member.CopyAppearance() ?? ProjectionLook)) is not { } projection) continue;
             projections[role] = projection;
-            world.Tether(member, projection, TetherId.FateProjection);
+            // The arrows, once the client has the projection to point them at.
+            world.Events.Add(TetherAfterSpawn, () =>
+            {
+                if (projection.IsActive) world.Tether(member, projection, TetherId.FateProjection);
+            });
         }
     }
 

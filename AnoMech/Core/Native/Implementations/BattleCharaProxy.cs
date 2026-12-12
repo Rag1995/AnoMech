@@ -481,6 +481,24 @@ internal sealed unsafe class BattleCharaProxy : IBattleCharaProxy
         return obj == null ? (ushort)0 : obj->Vfx.Tethers[slot].Id;
     }
 
+    public (ulong MainHand, ulong OffHand, uint[] Equipment, byte[] Customize)? ReadAppearance()
+    {
+        var obj = Ptr;
+        if (obj == null) return null;
+        var mainHand = obj->DrawData.Weapon(DrawDataContainer.WeaponSlot.MainHand).ModelId.Value;
+        var offHand = obj->DrawData.Weapon(DrawDataContainer.WeaponSlot.OffHand).ModelId.Value;
+        var equipment = new uint[10];
+        for (var i = 0; i < equipment.Length; i++)
+        {
+            var model = obj->DrawData.Equipment((DrawDataContainer.EquipmentSlot)i);
+            equipment[i] = model.Id | (uint)model.Variant << 16 | (uint)model.Stain0 << 24;
+        }
+        var customize = new byte[26];
+        var bytes = (byte*)&obj->DrawData.CustomizeData;
+        for (var i = 0; i < customize.Length; i++) customize[i] = bytes[i];
+        return (mainHand, offHand, equipment, customize);
+    }
+
     // Sent even while the slot is still empty: the handler also cancels a spawn still queued for
     // the slot, so an actor despawned before it arrived never appears.
     public void Despawn()

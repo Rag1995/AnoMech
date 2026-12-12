@@ -29,6 +29,10 @@ public abstract class SimCharacter : ISimObject, IPositioned
     // Null once the character has no native object to stand for (despawned).
     internal abstract IBattleCharaProxy? Proxy { get; }
 
+    // How the client draws this character, for an NPC dressed as it (TEA's Fate Projections).
+    public NpcAppearance? CopyAppearance()
+        => Proxy?.ReadAppearance() is { } a ? new NpcAppearance(a.MainHand, a.OffHand, a.Equipment, a.Customize) : null;
+
     private protected CharacterMotion Motion { get; }
 
     internal SimCast Casting { get; }

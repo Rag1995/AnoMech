@@ -101,6 +101,13 @@ public interface IBattleCharaProxy
 
     ushort GetTetherId(byte slot);
 
+    // ── Appearance ───────────────────────────────────────────────────────────
+
+    // The parts the client draws this character from, as a spawn packet carries them: main and off
+    // hand, the ten equipment slots (model | variant << 16 | stain << 24) and the 26 customize bytes.
+    // Null where there is no character to read.
+    (ulong MainHand, ulong OffHand, uint[] Equipment, byte[] Customize)? ReadAppearance() => null;
+
     // Frees the slot; the local player's proxy ignores it.
     void Despawn();
 
