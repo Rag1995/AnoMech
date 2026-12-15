@@ -46,6 +46,11 @@ public sealed class TeaP4FateBetaScenario : IScenario
     public float BgmSecondsAtStart => 127.3f;
 
     private const float TetherAfterSpawn = 0.3f;
+    // The projections wander about until they head for the spots their debuffs put them on.
+    private const float WanderEvery = 1.8f;
+    private const float WanderRadius = 12f;
+    private const float WanderSpeed = 6f;
+    private const float TakeTheirSpots = 13.8f;
     private const float ProjectionSpeed = 8f;
     private const float JumpLands = 0.93f;
     // UNVERIFIED: how close a light child may march to the light beacon.
@@ -62,6 +67,11 @@ public sealed class TeaP4FateBetaScenario : IScenario
     private SimEnemy? perfectAlexander;
     private readonly SimEnemy?[] clones = new SimEnemy?[4];
     private readonly Dictionary<FateBetaDebuff, SimEnemy> projections = new();
+    private Rng wanderRng = Rng.Detached;
+    // Each follower's march walks it to an invisible helper of its own.
+    private readonly Dictionary<SimCharacter, SimEnemy> marchTo = new();
+    // Light children that will walk into the light beacon.
+    private readonly List<SimCharacter> doomed = [];
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -70,6 +80,9 @@ public sealed class TeaP4FateBetaScenario : IScenario
         state = new TeaP4FateBetaState(world.Rng, party, settingsWindow.Overrides);
         Array.Clear(clones);
         projections.Clear();
+        marchTo.Clear();
+        doomed.Clear();
+        wanderRng = world.Rng.Fork("projections");
         DiagnosticLog.Info($"[TeaP4FateBeta] Roll: {(state.Mirrored ? "light beacon west" : "light beacon east")}, {(state.Stack ? "stack" : "spread")}, "
                            + $"Radiant Sacrament from Alexander {state.SacramentClone}, debuffs {string.Join(" ", PerRole.All.Select(r => $"{r}={state.DebuffOf(r)}"))}.");
 
@@ -82,7 +95,9 @@ public sealed class TeaP4FateBetaScenario : IScenario
         world.Events.Add(CalibrationStarts, () => perfectAlexander?.Cast(ActionId.FateCalibrationBeta));
         // UNVERIFIED: the future's sky for as long as Fate Calibration β casts.
         world.Events.Add(CalibrationStarts, () => world.Map.SetWeather(Weather.FateProjection));
-        world.Events.Add(9.0f, ProjectionsTakeTheirSpots);
+        for (var t = 6.6f; t < TakeTheirSpots; t += WanderEvery)
+            world.Events.Add(t, Wander);
+        world.Events.Add(TakeTheirSpots, ProjectionsTakeTheirSpots);
 
         // The future, on the projections.
         world.Events.Add(13.0f, () => SpawnClones(warp: false));
@@ -110,7 +125,7 @@ public sealed class TeaP4FateBetaScenario : IScenario
         world.Events.Add(47.0f, () => SpawnClones(warp: true));
         world.Events.Add(Ordained, OrdainTheParty);
         world.Events.Add(ForcedMarch, MarchTheParty);
-        world.Events.Add(ForcedMarch + ForcedMarchSeconds, CheckContact);
+        world.Events.Add(ForcedMarch + ForcedMarchSeconds, EndMarch);
         world.Events.Add(TethersResolve, ResolveTethers);
         world.Events.Add(Jumps, JumpOnFarthest);
         world.Events.Add(OpticalSight, ShowOpticalSight);
@@ -178,6 +193,16 @@ public sealed class TeaP4FateBetaScenario : IScenario
             {
                 if (projection.IsActive) world.Tether(member, projection, TetherId.FateProjection);
             });
+        }
+    }
+
+    private void Wander()
+    {
+        foreach (var projection in projections.Values)
+        {
+            var heading = 360f * wanderRng.NextSingle();
+            var radius = WanderRadius * MathF.Sqrt(wanderRng.NextSingle());
+            projection.MoveTo(Geometry.OnCompass(heading, radius), WanderSpeed);
         }
     }
 
@@ -292,6 +317,11 @@ public sealed class TeaP4FateBetaScenario : IScenario
         Living(FateBetaDebuff.DarkBeacon)?.AddStatus(StatusId.EscapeDetectionOrdained, marchIn + ForcedMarchSeconds);
         foreach (var child in LivingChildren(light: true)) child.AddStatus(StatusId.ContactProhibitionOrdained, marchIn);
         foreach (var child in LivingChildren(light: false)) child.AddStatus(StatusId.EscapeProhibitionOrdained, marchIn);
+        foreach (var child in LivingChildren(light: true).Concat(LivingChildren(light: false)))
+            if (world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.Helper, Level: 1, Targetable: false,
+                    EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
+                    Placement: new Placement(Vector3.Zero, 0f))) is { } helper)
+                marchTo[child] = helper;
         var tethered = TethersResolve - Ordained;
         TetherPlayers(FateBetaDebuff.LightNearTether, FateBetaDebuff.DarkNearTether, TetherId.HouseArrest, StatusId.HouseArrest, tethered);
         TetherPlayers(FateBetaDebuff.LightFarTether, FateBetaDebuff.DarkFarTether, TetherId.RestrainingOrder, StatusId.RestrainingOrder, tethered);
@@ -305,14 +335,17 @@ public sealed class TeaP4FateBetaScenario : IScenario
         world.Tether(a, b, tetherId, seconds);
     }
 
-    // A dark child too far from the dark beacon dies instead of marching.
+    // The followers walk, out of the players' hands, toward the light beacon or away from the dark one.
+    // A dark child too far from the dark beacon dies instead of marching; a light child that would
+    // reach the light beacon dies as the march ends.
     private void MarchTheParty()
     {
         if (Living(FateBetaDebuff.LightBeacon) is { } light)
             foreach (var child in LivingChildren(light: true))
             {
-                var way = light.Position - child.Position;
-                child.Push(MathF.Atan2(way.X, way.Z), ForcedMarchDistance, ForcedMarchSeconds);
+                var distance = Vector2.Distance(Flat(child.Position), Flat(light.Position));
+                if (distance < ForcedMarchDistance + ContactReach) doomed.Add(child);
+                MarchToward(child, Flat(light.Position) - Flat(child.Position));
             }
         if (Living(FateBetaDebuff.DarkBeacon) is { } dark)
             foreach (var child in LivingChildren(light: false))
@@ -320,16 +353,30 @@ public sealed class TeaP4FateBetaScenario : IScenario
                 var distance = Vector2.Distance(Flat(child.Position), Flat(dark.Position));
                 DiagnosticLog.Info($"[TeaP4FateBeta] Forced march: dark child {distance:F1}y from the dark beacon.");
                 if (distance > EscapeReach) perfectAlexander?.CastFromHelper(TeaActions.DivineRetribution, child);
-                else child.Push(dark.Position, ForcedMarchDistance, ForcedMarchSeconds);
+                else MarchToward(child, Flat(child.Position) - Flat(dark.Position));
             }
     }
 
-    private void CheckContact()
+    private void MarchToward(SimCharacter child, Vector2 way)
     {
-        if (Living(FateBetaDebuff.LightBeacon) is not { } light) return;
-        foreach (var child in LivingChildren(light: true))
-            if (Vector2.Distance(Flat(child.Position), Flat(light.Position)) < ContactReach)
-                perfectAlexander?.CastFromHelper(TeaActions.DivineRetribution, child);
+        if (!marchTo.TryGetValue(child, out var helper) || way.LengthSquared() < 0.01f) return;
+        var to = Flat(child.Position) + Vector2.Normalize(way) * ForcedMarchDistance;
+        if (to.Length() > ArenaInside) to *= ArenaInside / to.Length();
+        helper.SetPosition(new Placement(Ground(to), 0f));
+        child.ForceFollow(helper, ForcedMarchDistance / ForcedMarchSeconds);
+    }
+
+    private void EndMarch()
+    {
+        foreach (var (child, helper) in marchTo)
+        {
+            child.ForceFollow(null);
+            helper.Despawn();
+        }
+        marchTo.Clear();
+        foreach (var child in doomed.Where(c => c.IsAlive()))
+            perfectAlexander?.CastFromHelper(TeaActions.DivineRetribution, child);
+        doomed.Clear();
     }
 
     private void ResolveTethers()
@@ -363,18 +410,9 @@ public sealed class TeaP4FateBetaScenario : IScenario
         }
     }
 
-    private void ShowOpticalSight()
-    {
+    // No markers: the stack or spread was only ever shown on the projections.
+    private void ShowOpticalSight() =>
         clones[state.StillClone]?.Cast(state.Stack ? ActionId.OpticalSightStack : ActionId.OpticalSightSpread);
-        if (state.Stack)
-        {
-            Living(FateBetaDebuff.LightBeacon)?.AttachLockonVfx(LockonId.OpticalSightStack);
-            Living(FateBetaDebuff.DarkBeacon)?.AttachLockonVfx(LockonId.OpticalSightStack);
-        }
-        else
-            foreach (var member in PerRole.All.Select(Living).OfType<SimCharacter>())
-                member.AttachLockonVfx(LockonId.OpticalSightSpread);
-    }
 
     private void Reprobations()
     {

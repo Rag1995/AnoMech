@@ -32,6 +32,8 @@ public static class TeaConstants
         public const uint PerfectAlexander = 11349;
         // A party member's future self, tethered to them through Fate Calibration α.
         public const uint FateProjection = 11350;
+        // The zone's meshless helper; an invisible spot for a forced march to walk to.
+        public const uint Helper = 9020;
     }
 
     public static class BNpcNameId
