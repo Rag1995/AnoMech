@@ -46,11 +46,11 @@ public sealed class TeaP4FateBetaScenario : IScenario
     public float BgmSecondsAtStart => 127.3f;
 
     private const float TetherAfterSpawn = 0.3f;
-    // The projections wander about until they head for the spots their debuffs put them on.
-    private const float WanderEvery = 1.8f;
-    private const float WanderRadius = 12f;
-    private const float WanderSpeed = 6f;
+    // The projections step twice, as through Fate Calibration α: first onto the red ring about Perfect
+    // Alexander, each to a spot of its own, then to the spot its debuff puts it on.
+    private const float SurroundHim = 9.0f;
     private const float TakeTheirSpots = 13.8f;
+    private const float RingRadius = 13f;
     private const float ProjectionSpeed = 8f;
     private const float JumpLands = 0.93f;
     // UNVERIFIED: how close a light child may march to the light beacon.
@@ -67,7 +67,7 @@ public sealed class TeaP4FateBetaScenario : IScenario
     private SimEnemy? perfectAlexander;
     private readonly SimEnemy?[] clones = new SimEnemy?[4];
     private readonly Dictionary<FateBetaDebuff, SimEnemy> projections = new();
-    private Rng wanderRng = Rng.Detached;
+    private Rng ringRng = Rng.Detached;
     // Each follower's march walks it to an invisible helper of its own.
     private readonly Dictionary<SimCharacter, SimEnemy> marchTo = new();
     // Light children that will walk into the light beacon.
@@ -82,7 +82,7 @@ public sealed class TeaP4FateBetaScenario : IScenario
         projections.Clear();
         marchTo.Clear();
         doomed.Clear();
-        wanderRng = world.Rng.Fork("projections");
+        ringRng = world.Rng.Fork("projections");
         DiagnosticLog.Info($"[TeaP4FateBeta] Roll: {(state.Mirrored ? "light beacon west" : "light beacon east")}, {(state.Stack ? "stack" : "spread")}, "
                            + $"Radiant Sacrament from Alexander {state.SacramentClone}, debuffs {string.Join(" ", PerRole.All.Select(r => $"{r}={state.DebuffOf(r)}"))}.");
 
@@ -95,8 +95,7 @@ public sealed class TeaP4FateBetaScenario : IScenario
         world.Events.Add(CalibrationStarts, () => perfectAlexander?.Cast(ActionId.FateCalibrationBeta));
         // UNVERIFIED: the future's sky for as long as Fate Calibration β casts.
         world.Events.Add(CalibrationStarts, () => world.Map.SetWeather(Weather.FateProjection));
-        for (var t = 6.6f; t < TakeTheirSpots; t += WanderEvery)
-            world.Events.Add(t, Wander);
+        world.Events.Add(SurroundHim, OntoRing);
         world.Events.Add(TakeTheirSpots, ProjectionsTakeTheirSpots);
 
         // The future, on the projections.
@@ -196,14 +195,18 @@ public sealed class TeaP4FateBetaScenario : IScenario
         }
     }
 
-    private void Wander()
+    private void OntoRing()
     {
-        foreach (var projection in projections.Values)
+        var turn = 45f * ringRng.NextSingle();
+        var headings = Enumerable.Range(0, 8).Select(i => turn + 45f * i + 15f * (ringRng.NextSingle() - 0.5f)).ToList();
+        for (var i = headings.Count - 1; i > 0; i--)
         {
-            var heading = 360f * wanderRng.NextSingle();
-            var radius = WanderRadius * MathF.Sqrt(wanderRng.NextSingle());
-            projection.MoveTo(Geometry.OnCompass(heading, radius), WanderSpeed);
+            var j = Math.Min((int)(ringRng.NextSingle() * (i + 1)), i);
+            (headings[i], headings[j]) = (headings[j], headings[i]);
         }
+        var next = 0;
+        foreach (var projection in projections.Values)
+            projection.MoveTo(Geometry.OnCompass(headings[next++ % headings.Count], RingRadius), ProjectionSpeed);
     }
 
     private void ProjectionsTakeTheirSpots()
@@ -239,17 +242,12 @@ public sealed class TeaP4FateBetaScenario : IScenario
     // The light children toward the light beacon, the dark ones away from the dark beacon.
     private void ProjectionsMarch()
     {
-        if (!projections.TryGetValue(FateBetaDebuff.LightBeacon, out var light) || !projections.TryGetValue(FateBetaDebuff.DarkBeacon, out var dark)) return;
         foreach (var (debuff, projection) in projections)
-        {
-            if (debuff is FateBetaDebuff.LightBeacon or FateBetaDebuff.DarkBeacon) continue;
-            var from = Flat(projection.Position);
-            var way = TeaP4FateBetaState.IsLight(debuff) ? Flat(light.Position) - from : from - Flat(dark.Position);
-            if (way.LengthSquared() < 0.01f) continue;
-            var to = from + Vector2.Normalize(way) * ForcedMarchDistance;
-            if (to.Length() > ArenaInside) to *= ArenaInside / to.Length();
-            projection.MoveTo(Ground(to), ForcedMarchDistance / ForcedMarchSeconds);
-        }
+            if (state.MarchEnd(debuff) is { } end)
+            {
+                var distance = Vector2.Distance(Flat(projection.Position), end);
+                projection.MoveTo(Ground(end), MathF.Max(distance, 1f) / ForcedMarchSeconds);
+            }
     }
 
     private void KillTethered(FateBetaDebuff light, FateBetaDebuff dark)

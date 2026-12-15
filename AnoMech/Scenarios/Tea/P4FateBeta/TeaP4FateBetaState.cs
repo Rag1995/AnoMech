@@ -44,6 +44,18 @@ public sealed class TeaP4FateBetaState
         [FateBetaDebuff.DarkFarTether] = new(-9.9f, 9.2f),
     };
 
+    // Where each child's projection's forced march leaves it, in the same layout: the light children
+    // stop short of the light beacon, the dark ones at the wall or 20y on.
+    public static readonly IReadOnlyDictionary<FateBetaDebuff, Vector2> MarchEnds = new Dictionary<FateBetaDebuff, Vector2>
+    {
+        [FateBetaDebuff.LightSharedSentence] = new(7.2f, 1.8f),
+        [FateBetaDebuff.LightNearTether] = new(15.3f, 3.6f),
+        [FateBetaDebuff.LightFarTether] = new(14.6f, 8.8f),
+        [FateBetaDebuff.DarkUntethered] = new(-16.5f, 8.3f),
+        [FateBetaDebuff.DarkNearTether] = new(14.6f, -7.3f),
+        [FateBetaDebuff.DarkFarTether] = new(-18.4f, 3.6f),
+    };
+
     public IReadOnlyDictionary<PartyRole, FateBetaDebuff> Debuffs { get; }
     // The light beacon's projection stands west.
     public bool Mirrored { get; }
@@ -61,11 +73,11 @@ public sealed class TeaP4FateBetaState
 
     public static bool IsLight(FateBetaDebuff debuff) => debuff <= FateBetaDebuff.LightFarTether;
 
-    public Vector2 ProjectionSpot(FateBetaDebuff debuff)
-    {
-        var spot = ProjectionSpots[debuff];
-        return Mirrored ? new Vector2(-spot.X, spot.Y) : spot;
-    }
+    public Vector2 ProjectionSpot(FateBetaDebuff debuff) => InLayout(ProjectionSpots[debuff]);
+
+    public Vector2? MarchEnd(FateBetaDebuff debuff) => MarchEnds.TryGetValue(debuff, out var end) ? InLayout(end) : null;
+
+    private Vector2 InLayout(Vector2 spot) => Mirrored ? new Vector2(-spot.X, spot.Y) : spot;
 
     public TeaP4FateBetaState(Rng rng, SimParty party, TeaP4FateBetaStateOverrides overrides)
     {
