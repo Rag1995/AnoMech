@@ -261,4 +261,23 @@ public static class TeaActions
         Timing = new() { ImpactDelay = 0.3f },
         DeathExplanation = "a House Arrest more than 5y apart, or a Restraining Order less than 30y",
     };
+
+    // -- P4 Almighty Judgment --
+    // UNVERIFIED: the impact delays.
+    public static readonly EnemyAction AlmightyJudgmentStrike = new(ActionId.AlmightyJudgmentStrike)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "an Almighty Judgment circle, struck where it showed",
+    };
+
+    // UNVERIFIED: that anything short of the whole party dies to it.
+    public static readonly EnemyAction IrresistibleGrace = new(ActionId.IrresistibleGrace)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(split: Distribution.Stack(8))],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "Irresistible Grace takes the whole party",
+    };
 }

@@ -28,7 +28,10 @@
 - 絕境亞歷山大討滅戰
   - 場標：JP · Mana（在主視窗「Waymarks」下拉選單選擇）
   - Limit Cut（サイコロ）：1211（Mana DC 常用打法，東西起跑時東側優先）
+  - P4 確定判決（The Final Word）：新場景＋JP · Lily Doll（大光→4、大暗→2、其餘 6 人→2 左側；頭割 TH 北／DPS 南；真人的動／停會判定）
   - P4 未來觀測α（Fate Calibration α）：新場景＋JP · Lily Doll（名誉罰去安全亞歷山大側，集団罰＋無罰左、加重罰右；真人的動／停會判定）
+  - P4 未來觀測β（Fate Calibration β）：新場景＋JP · Lily Doll（大光 1 西側、小光 2 左上、大暗 2、小暗依線 2 左上／左／左下；頭割黃北／紫南）
+  - P4 神聖大審判（Almighty Judgment）：新場景＋JP · Lily Doll（中央／東／南／東南四格，從第 3 波位置走到第 1 波位置）
 
 ## 安裝（衛月 / Dalamud）
 
