@@ -210,4 +210,55 @@ public static class TeaActions
         Timing = new() { ImpactDelay = 0.3f },
         DeathExplanation = "moving or acting through Ordained Stillness",
     };
+
+    // -- P4 Fate Calibration β --
+    // UNVERIFIED: the impact delays.
+    public static readonly EnemyAction JJump = new(ActionId.JJump)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Effects = [On(OnlyCastTarget, Damage()), On(ExceptCastTarget, Damage(Lethal))],
+        Timing = new() { ImpactDelay = 0.98f },
+        DeathExplanation = "10y around a J Jump's farthest player",
+    };
+
+    public static readonly EnemyAction RadiantSacrament = new(ActionId.RadiantSacrament)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Area = new() { Size = 8f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "outside 8y of the Alexander that cast Radiant Sacrament",
+    };
+
+    public static readonly EnemyAction IndividualReprobation = new(ActionId.IndividualReprobation)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [On(OnlyCastTarget, Damage()), On(ExceptCastTarget, Damage(Lethal))],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "inside someone else's Individual Reprobation",
+    };
+
+    public static readonly EnemyAction CollectiveReprobation = new(ActionId.CollectiveReprobation)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(split: Distribution.Stack(4))],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "a Collective Reprobation takes four",
+    };
+
+    public static readonly EnemyAction DivineRetribution = new(ActionId.DivineRetribution)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.3f },
+        DeathExplanation = "a forced march too far from the dark beacon, or onto the light one",
+    };
+
+    public static readonly EnemyAction DivineRetributionTether = new(ActionId.DivineRetributionTether)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.3f },
+        DeathExplanation = "a House Arrest more than 5y apart, or a Restraining Order less than 30y",
+    };
 }
