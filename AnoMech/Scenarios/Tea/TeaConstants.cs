@@ -32,6 +32,10 @@ public static class TeaConstants
         public const uint PerfectAlexander = 11349;
         // A party member's future self, tethered to them through Fate Calibration α.
         public const uint FateProjection = 11350;
+        public const uint Plasmasphere = 11344;
+        public const uint Shanoa = 11345;
+        public const uint TrueHeart = 11346;
+        public const uint JudgmentCrystal = 11348;
     }
 
     public static class BNpcNameId
@@ -95,6 +99,14 @@ public static class TeaConstants
         public const uint TemporalStasis = 18522;
         public const uint AlphaSwordP3 = 18539;
         public const uint FlarethrowerP3 = 18540;
+        public const uint InceptionFormation = 18543;
+        public const uint JudgmentCrystal = 18523;
+        public const uint JudgmentCrystalDrop = 18524;
+        public const uint Aetheroplasm = 18546;
+        public const uint UndyingAffection = 19020;
+        public const uint Tetrashatter = 19080;
+        public const uint Inception = 18526;
+        public const uint SacramentInception = 18527;
 
         // P4 Fate Calibration α, after BossMod Reborn's TEA module.
         public const uint FateProjectionAlpha = 18555;
@@ -169,6 +181,9 @@ public static class TeaConstants
         public const ushort TemporalDisplacement = 1119;
         // Dies to any hit.
         public const ushort AggravatedAssault = 1121;
+        public const ushort SharedSentence = 1122;
+        // On the True Heart once it has struck all four crystals.
+        public const ushort EnigmaCodexHeart = 2147;
         public const ushort VulnerabilityUp = 444;
         // On a projection: StatusParam LightParam or DarkParam.
         public const ushort FateCalibrationBeta = 2195;
@@ -197,6 +212,7 @@ public static class TeaConstants
         public const uint IncineratingHeat = 93;
         public const uint OpticalSightSpread = 139;
         public const uint OpticalSightStack = 62;
+        public const uint JudgmentCrystal = 96;
     }
 
     public static class TetherId
@@ -205,6 +221,7 @@ public static class TeaConstants
         // Stay within 5y; stay 30y or more apart.
         public const ushort HouseArrest = 28;
         public const ushort RestrainingOrder = 29;
+        public const ushort Plasmasphere = 12;
     }
 
     public static class KnockbackId

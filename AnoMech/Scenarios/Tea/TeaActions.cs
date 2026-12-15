@@ -314,4 +314,40 @@ public static class TeaActions
         Timing = new() { ImpactDelay = 0.5f },
         DeathExplanation = "a Flarethrower on Aggravated Assault, or on top of another hit",
     };
+
+    // -- P3 Inception Formation --
+    // UNVERIFIED: the impact delays.
+    public static readonly EnemyAction JudgmentCrystalDrop = new(ActionId.JudgmentCrystalDrop)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [On(OnlyCastTarget, Damage()), On(ExceptCastTarget, Damage(Lethal))],
+        Timing = new() { ImpactDelay = 0.5f },
+        DeathExplanation = "inside someone else's Judgment Crystal",
+    };
+
+    // Two orbs' blasts on one player kill.
+    public static readonly EnemyAction Aetheroplasm = new(ActionId.Aetheroplasm)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 2f, amplitude: 88)],
+        Timing = new() { ImpactDelay = 0.4f },
+        DeathExplanation = "caught in two Aetheroplasms",
+    };
+
+    // UNVERIFIED: lethal within 10y of the crystal, falling off past it.
+    public static readonly EnemyAction Tetrashatter = new(ActionId.Tetrashatter)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(split: Distribution.Falloff(10f))],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "too close to a shattering Judgment Crystal",
+    };
+
+    public static readonly EnemyAction SacramentInception = new(ActionId.SacramentInception)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "in Alexander Prime's Sacrament",
+    };
 }

@@ -22,6 +22,7 @@ using AnoMech.Scenarios.Top.P5Delta;
 using AnoMech.Scenarios.Top.P5Omega;
 using AnoMech.Scenarios.Top.P5Sigma;
 using AnoMech.Scenarios.Tea.I1LimitCut;
+using AnoMech.Scenarios.Tea.P3Inception;
 using AnoMech.Scenarios.Tea.P3TemporalStasis;
 using AnoMech.Scenarios.Tea.P3Wormhole;
 using AnoMech.Scenarios.Tea.P4AlmightyJudgment;
@@ -127,6 +128,7 @@ public sealed class ScenarioCatalog
         new DsrP7ExaflaresEdgeScenario(),
         new TeaI1LimitCutScenario(),
         new TeaP3TemporalStasisScenario(),
+        new TeaP3InceptionScenario(),
         new TeaP3WormholeScenario(),
         new TeaP4FinalWordScenario(),
         new TeaP4FateAlphaScenario(),
