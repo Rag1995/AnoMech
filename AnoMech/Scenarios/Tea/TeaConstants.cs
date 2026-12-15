@@ -141,6 +141,13 @@ public static class TeaConstants
         // Kills a player who broke a forced march's or a tether's distance.
         public const uint DivineRetribution = 18563;
         public const uint DivineRetributionTether = 18562;
+
+        // P4 The Final Word
+        public const uint FinalWord = 18557;
+        public const uint OrdainedMotion = 18558;
+        public const uint OrdainedStillness = 18559;
+        public const uint OpticalSightSpreadCast = 18570;
+        public const uint OpticalSightStackCast = 18571;
     }
 
     public static class StatusId
@@ -160,6 +167,11 @@ public static class TeaConstants
         public const ushort EscapeDetectionOrdained = 3058;
         public const ushort HouseArrest = 1123;
         public const ushort RestrainingOrder = 1124;
+        // The Final Word's, until they turn into the forced marches.
+        public const ushort FinalWordContactProhibition = 2152;
+        public const ushort FinalWordContactRegulation = 2153;
+        public const ushort FinalWordEscapeProhibition = 2154;
+        public const ushort FinalWordEscapeDetection = 2155;
     }
 
     // Limit Cut numbers 1..8.
