@@ -96,8 +96,10 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         world.Events.Add(ProjectionsGone, DespawnProjections);
 
         // The present.
-        world.Events.Add(CalibrationEnds, PerfectAlexanderLeaves);
-        // BossMod Reborn: back 5.1s after the last Sacrament.
+        // Footage of a clear (lined up on Fate Calibration α's flash and the first Sacrament): he warps
+        // out about 2s after the calibration ends; the four Alexanders past the edge warp out together
+        // about 3s after the last Sacrament, and he warps back in as they go.
+        world.Events.Add(PerfectAlexanderGoes, PerfectAlexanderLeaves);
         world.Events.Add(FirstOrdained, () => Ordained(state.FirstMotion));
         world.Events.Add(Plaints, Plaint);
         world.Events.Add(Plaints + 0.4f, SharedSentence);
@@ -107,13 +109,17 @@ public sealed class TeaP4FateAlphaScenario : IScenario
             var clone = state.SacramentOrder[k];
             world.Events.Add(Sacraments[k], () => clones[clone]?.Cast(TeaActions.SacramentAlpha));
         }
-        world.Events.Add(43.5f, DespawnClones);
-        world.Events.Add(Sacraments[^1] + 5.1f, PerfectAlexanderReturns);
+        world.Events.Add(ClonesGo, ClonesLeave);
+        world.Events.Add(ClonesGo + 2f, DespawnClones);
+        world.Events.Add(PerfectAlexanderBack, PerfectAlexanderReturns);
     }
 
     public void Tick(float delta, float elapsed) { }
 
     private const float ProjectionsGone = 24.8f;
+    private const float PerfectAlexanderGoes = CalibrationEnds + 2.0f;
+    private static readonly float ClonesGo = Sacraments[^1] + 3.1f;
+    private static readonly float PerfectAlexanderBack = Sacraments[^1] + 4.0f;
     private const float TetherAfterSpawn = 0.3f;
     // The projections wander the arena, each to a spot of its own every so often.
     private const float WanderEvery = 1.8f;
@@ -143,6 +149,11 @@ public sealed class TeaP4FateAlphaScenario : IScenario
                 Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.Visible,
                 Placement: new Placement(at, 0f).Face(Vector3.Zero)));
         }
+    }
+
+    private void ClonesLeave()
+    {
+        foreach (var clone in clones) clone?.PlayActionTimeline(ActionTimelineId.WarpStart);
     }
 
     private void DespawnClones()
