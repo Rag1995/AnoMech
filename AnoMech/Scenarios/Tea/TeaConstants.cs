@@ -118,6 +118,13 @@ public static class TeaConstants
         public const uint OrdainedStillnessFail = 18561;
         public const uint OrdainedMotionSuccess = 19039;
         public const uint OrdainedStillnessSuccess = 19040;
+
+        // P4 Almighty Judgment
+        public const uint AlmightyJudgment = 18574;
+        // The circles shown, then struck in the order they showed.
+        public const uint AlmightyJudgmentReveal = 18575;
+        public const uint AlmightyJudgmentStrike = 18576;
+        public const uint IrresistibleGrace = 18580;
     }
 
     public static class StatusId
