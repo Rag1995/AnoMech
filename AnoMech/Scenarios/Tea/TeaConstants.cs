@@ -118,6 +118,29 @@ public static class TeaConstants
         public const uint OrdainedStillnessFail = 18561;
         public const uint OrdainedMotionSuccess = 19039;
         public const uint OrdainedStillnessSuccess = 19040;
+
+        // P4 Fate Calibration β, after BossMod Reborn's TEA module.
+        public const uint FateProjectionBeta = 19219;
+        public const uint FateCalibrationBeta = 19220;
+        // Played out on the projections while Fate Calibration β casts.
+        public const uint FateKillDarkTethered = 18587;
+        public const uint FateKillLightTethered = 18588;
+        public const uint FateJump = 18589;
+        public const uint FateRadiantSacrament = 18590;
+        public const uint FateOpticalSightSpread = 18592;
+        public const uint FateOpticalSightStack = 18593;
+        public const uint FateKillBeaconSpread = 18594;
+        public const uint FateKillBeaconStack = 18595;
+        // And on the party once it ends.
+        public const uint JJump = 18565;
+        public const uint RadiantSacrament = 18566;
+        public const uint OpticalSightSpread = 18861;
+        public const uint OpticalSightStack = 18862;
+        public const uint IndividualReprobation = 18572;
+        public const uint CollectiveReprobation = 18573;
+        // Kills a player who broke a forced march's or a tether's distance.
+        public const uint DivineRetribution = 18563;
+        public const uint DivineRetributionTether = 18562;
     }
 
     public static class StatusId
@@ -126,6 +149,17 @@ public static class TeaConstants
         public const ushort PhysicalVulnerabilityUp = 695;
         public const ushort EnigmaCodex = 2146;
         public const ushort VulnerabilityUp = 444;
+        // On a projection: StatusParam LightParam or DarkParam.
+        public const ushort FateCalibrationBeta = 2195;
+        public const ushort LightParam = 0x84;
+        public const ushort DarkParam = 0x85;
+        // The forced marches: toward the light beacon, away from the dark one.
+        public const ushort ContactProhibitionOrdained = 3055;
+        public const ushort ContactRegulationOrdained = 3056;
+        public const ushort EscapeProhibitionOrdained = 3057;
+        public const ushort EscapeDetectionOrdained = 3058;
+        public const ushort HouseArrest = 1123;
+        public const ushort RestrainingOrder = 1124;
     }
 
     // Limit Cut numbers 1..8.
@@ -135,11 +169,16 @@ public static class TeaConstants
     {
         public const uint Enumeration = 65;
         public const uint IncineratingHeat = 93;
+        public const uint OpticalSightSpread = 139;
+        public const uint OpticalSightStack = 62;
     }
 
     public static class TetherId
     {
         public const ushort FateProjection = 98;
+        // Stay within 5y; stay 30y or more apart.
+        public const ushort HouseArrest = 28;
+        public const ushort RestrainingOrder = 29;
     }
 
     public static class KnockbackId
