@@ -280,4 +280,38 @@ public static class TeaActions
         Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "Irresistible Grace takes the whole party",
     };
+
+    // -- P3 Temporal Stasis --
+    // UNVERIFIED: both cones 90 degrees wide, and the impact delays.
+    public static readonly EnemyAction AlphaSwordP3 = new(ActionId.AlphaSwordP3)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Area = new() { Size = MathF.PI / 4f },
+        Effects =
+        [
+            On(HavingStatus(StatusId.AggravatedAssault), Damage(Lethal)),
+            On(NotHavingStatus(StatusId.AggravatedAssault),
+                Damage(PhysicallyVulnerable),
+                ApplyStatus(StatusId.MagicVulnerabilityUp, 10f, amplitude: 88),
+                ApplyStatus(StatusId.PhysicalVulnerabilityUp, 17f, amplitude: 88)),
+        ],
+        Timing = new() { ImpactDelay = 0.31f },
+        DeathExplanation = "an Alpha Sword on Aggravated Assault, or on top of another hit",
+    };
+
+    public static readonly EnemyAction FlarethrowerP3 = new(ActionId.FlarethrowerP3)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Area = new() { Size = MathF.PI / 4f },
+        Effects =
+        [
+            On(HavingStatus(StatusId.AggravatedAssault), Damage(Lethal)),
+            On(NotHavingStatus(StatusId.AggravatedAssault),
+                Damage(MagicallyVulnerable),
+                ApplyStatus(StatusId.MagicVulnerabilityUp, 10f, amplitude: 88),
+                ApplyStatus(StatusId.PhysicalVulnerabilityUp, 17f, amplitude: 88)),
+        ],
+        Timing = new() { ImpactDelay = 0.5f },
+        DeathExplanation = "a Flarethrower on Aggravated Assault, or on top of another hit",
+    };
 }

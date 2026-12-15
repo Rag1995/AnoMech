@@ -92,6 +92,9 @@ public static class TeaConstants
         public const uint Repentance3 = 18535;
         public const uint Confession = 18538;
         public const uint IncineratingHeat = 19025;
+        public const uint TemporalStasis = 18522;
+        public const uint AlphaSwordP3 = 18539;
+        public const uint FlarethrowerP3 = 18540;
 
         // P4 Fate Calibration α, after BossMod Reborn's TEA module.
         public const uint FateProjectionAlpha = 18555;
@@ -162,6 +165,10 @@ public static class TeaConstants
         public const ushort MagicVulnerabilityUp = 1138;
         public const ushort PhysicalVulnerabilityUp = 695;
         public const ushort EnigmaCodex = 2146;
+        // Time stopped: no moving, no acting.
+        public const ushort TemporalDisplacement = 1119;
+        // Dies to any hit.
+        public const ushort AggravatedAssault = 1121;
         public const ushort VulnerabilityUp = 444;
         // On a projection: StatusParam LightParam or DarkParam.
         public const ushort FateCalibrationBeta = 2195;
