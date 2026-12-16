@@ -229,6 +229,34 @@ public static class DsrActions
     public static readonly EnemyAction DragonsGazeHit = DragonsGaze(ActionId.DragonsGazeHit, 0.45f);
     public static readonly EnemyAction DragonsGlory = DragonsGaze(ActionId.DragonsGlory, 1.29f);
 
+    // Shared by everyone in its circle; fewer than four and all of them die.
+    public static readonly EnemyAction SacredSever = new(ActionId.SacredSever)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(split: Stack(4))],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "shared Sacred Sever with fewer than four",
+    };
+
+    // A dash `length` long along the knight's facing, from where it stands.
+    public static EnemyAction ShiningBlade(float length) => new(ActionId.ShiningBlade)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Area = new() { CastTypeOverride = CastType.Charge, Size = length },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.4f },
+        DeathExplanation = "in a Shining Blade dash",
+    };
+
+    // Retail's cast bar is 0.7s against the sheet's 1s.
+    public static readonly EnemyAction BrightFlare = new(ActionId.BrightFlare)
+    {
+        Cast = new() { AnimationLock = 1.1f, CastSecondsOverride = 0.7f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.3f },
+        DeathExplanation = "too close to a Brightsphere as it burst",
+    };
+
     public static readonly EnemyAction FaithUnmoving = new(ActionId.FaithUnmoving)
     {
         Cast = new() { AnimationLock = 2.1f },

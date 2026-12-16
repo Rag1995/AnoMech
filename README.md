@@ -22,6 +22,7 @@
   - P6 阿爾法歐米茄：新場景（完整時間軸，另有限制解除①、限制解除②、宇宙流星起點；真人負責的 LB 會判定）＋JP · Lily Doll（日服野良）
 - 絕境龍詩戰爭
   - 場標：JP · Lily Doll（在主視窗「Waymarks」下拉選單選擇）
+  - P2 聖杖前半（Sanctity of the Ward 1）：新場景＋JP · Lily Doll（ゼフィラン基準，剣1＋MT組→對角、剣2＋ST組→後方，組內不符者與搭檔交換）
   - P3 尼德霍格（Dive from Grace／4 塔）：JP · Lily Doll（↓D B↑ 固定，4 塔近戰調整，日服野良）
   - P5 死刻（Death of the Heavens）：JP · Lily Doll（こまぞう式改，日服野良）
   - P6 邪念之炎（Wroth Flames）：JP · Lily Doll（優先順序排列，日服野良）

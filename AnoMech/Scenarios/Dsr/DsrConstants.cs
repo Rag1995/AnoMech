@@ -47,6 +47,7 @@ public static class DsrConstants
     public static class BgmId
     {
         public const ushort Freefall = 922;
+        public const ushort ThordanP2 = 921;
         public const ushort AlternativeEnd = 925;
         public const ushort RevengeTwofold = 926;
         public const ushort Dragonsong = 907;
@@ -56,6 +57,7 @@ public static class DsrConstants
     {
         public const uint NidhoggP3 = 12605;
         public const uint NidhoggClone = 12606;
+        public const uint KingThordanP2 = 12604;
         public const uint KingThordanP5 = 12611;
         public const uint SerGrinnaux = 12602;
         public const uint SerCharibert = 12603;
@@ -65,6 +67,11 @@ public static class DsrConstants
         public const uint SerPaulecrain = 12634;
         public const uint SerVellguine = 12633;
         public const uint SerZephirin = 12592;
+        public const uint SerAdelphel = 12601;
+        public const uint SerJanlenoux = 12632;
+        public const uint SerHermenost = 12636;
+        public const uint SerHaumeric = 12638;
+        public const uint Brightsphere = 13070;
         public const uint Vedrfolnir = 12646;
         public const uint VidofnirP5 = 12631;
         public const uint DarkscaleP5 = 12630;
@@ -89,6 +96,11 @@ public static class DsrConstants
         public const uint SerPaulecrain = 3637;
         public const uint SerVellguine = 3636;
         public const uint SerZephirin = 3633;
+        public const uint SerAdelphel = 3634;
+        public const uint SerJanlenoux = 3635;
+        public const uint SerHermenost = 3640;
+        public const uint SerHaumeric = 3643;
+        public const uint Brightsphere = 4385;
         public const uint Vedrfolnir = 3984;
         public const uint Vidofnir = 11314;
         public const uint Darkscale = 3983;
@@ -102,6 +114,7 @@ public static class DsrConstants
     {
         public const uint NidhoggP3 = 0x87DFFD;
         public const uint NidhoggClone = 0x87DFFF;
+        public const uint KingThordanP2 = 0x87CE26;
         public const uint KingThordanP5 = 0x87E014;
         public const uint SerGrinnaux = 0x875BF5;
         public const uint SerCharibert = 0x875BF1;
@@ -111,6 +124,11 @@ public static class DsrConstants
         public const uint SerPaulecrain = 0x87C98D;
         public const uint SerVellguine = 0x87C994;
         public const uint SerZephirin = 0x875C22;
+        public const uint SerAdelphel = 0x875BF4;
+        public const uint SerJanlenoux = 0x87C993;
+        public const uint SerHermenost = 0x87C9A2;
+        public const uint SerHaumeric = 0x87C990;
+        public const uint Brightsphere = 0x875CF7;
         public const uint Vedrfolnir = 0x88AD0A;
         public const uint VidofnirP5 = 0x88AD11;
         public const uint DarkscaleP5 = 0x88AD10;
@@ -125,6 +143,11 @@ public static class DsrConstants
     {
         public static readonly NpcAppearance Nidhogg = new(MainHand: 0x100011F49);
         public static readonly NpcAppearance KingThordan = new(MainHand: 0x1002805DD, Equipment: [0x0, 0x20001]);
+        public static readonly NpcAppearance KingThordanP2 = new(MainHand: 0x1002805DD, Equipment: [0x0, 0x10001]);
+        public static readonly NpcAppearance SerAdelphel = new(MainHand: 0x4003700C9, OffHand: 0x4001F0065, Equipment: [0x20001, 0x20001, 0x0, 0x20001]);
+        public static readonly NpcAppearance SerJanlenoux = new(MainHand: 0x4003900C9, OffHand: 0x4001F0065, Equipment: [0x30001, 0x30001, 0x0, 0x30001]);
+        public static readonly NpcAppearance SerHermenost = new(MainHand: 0x400150191, Equipment: [0x20002, 0x20002, 0x0, 0x50001]);
+        public static readonly NpcAppearance SerHaumeric = new(MainHand: 0x300240321, Equipment: [0x20004, 0x20004, 0x0, 0xB0001]);
         public static readonly NpcAppearance SerGrinnaux = new(MainHand: 0x500010194, Equipment: [0x10002, 0x10002, 0x0, 0x40001]);
         public static readonly NpcAppearance SerCharibert = new(MainHand: 0x4000E03E9, Equipment: [0x10004, 0x10004, 0x0, 0xA0001]);
         public static readonly NpcAppearance SerNoudenet = new(MainHand: 0x400160321, Equipment: [0x30004, 0x30004, 0x0, 0xC0001]);
@@ -226,6 +249,10 @@ public static class DsrConstants
         public const uint ExaflaresEdge = 0x6D9B;
         public const uint ExaflaresEdgeHit = 0x6D9C;
         public const uint ExaflaresEdgeFollowUp = 0x6D9D;
+        public const uint SanctityOfTheWard = 0x63E1;
+        public const uint ShiningBlade = 0x63E2;
+        public const uint SacredSever = 0x63E3;
+        public const uint BrightFlare = 0x62CF;
     }
 
     public static class Designations
@@ -278,6 +305,9 @@ public static class DsrConstants
         public const uint SkywardLeap = 0xE;
         // Both dragons' Cauterize aim at whoever holds it.
         public const uint Cauterize = 0x14;
+        // Sacred Sever's first and second targets.
+        public const uint SwordOne = 0x32;
+        public const uint SwordTwo = 0x33;
     }
 
     public static class TetherId
