@@ -25,9 +25,11 @@ public sealed class TeaP4FateAlphaScenario : IScenario
     private const float CalibrationStarts = 8.0f;
     private const float CalibrationEnds = 30.0f;
     public const float FirstOrdained = 37.2f;
-    public const float Plaints = 40.2f;
-    public const float SecondOrdained = 41.2f;
-    public static readonly float[] Sacraments = [41.2f, 41.7f, 42.2f];
+    // Obloquy, then the Shared Sentence, then Severity with the second Ordained.
+    public const float Obloquy = 40.28f;
+    public const float Solidarity = 40.85f;
+    public const float SecondOrdained = 41.35f;
+    public static readonly float[] Sacraments = [41.35f, 41.9f, 42.45f];
 
     public string Name => "Fate Calibration α";
     public IPhase Phase => TeaZone.P4;
@@ -67,8 +69,8 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         // their players' spots onto the ring about Perfect Alexander, standing for Stillness and walking
         // through Motion; again onto the ring's eight even spots before the punishments; and, through a
         // second Stillness, the four left alive walk in toward him and die of it.
-        world.Events.Add(state.FirstMotion ? FirstOrdainedOnProjections - 0.8f : FirstOrdainedOnProjections + 0.7f, OntoRing);
-        world.Events.Add(SecondStep, OntoRingEvenly);
+        world.Events.Add(FirstStep, SplitEastAndWest);
+        world.Events.Add(state.FirstMotion ? FirstOrdainedOnProjections - 0.8f : FirstOrdainedOnProjections + 0.7f, OntoRingEvenly);
         if (!state.SecondMotion)
             world.Events.Add(SecondOrdainedOnProjections - 0.5f, WalkIn);
         world.Events.Add(CalibrationStarts, () => perfectAlexander?.Cast(ActionId.FateCalibrationAlpha));
@@ -77,17 +79,18 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         world.Events.Add(CalibrationEnds, () => world.Map.SetWeather(Weather.FairSkiesP4));
 
         // The future, on the projections.
-        world.Events.Add(13.0f, SpawnClones);
-        world.Events.Add(13.1f, () => SafeClone?.Cast(ActionId.FateOrdained1));
+        world.Events.Add(ClonesAppear, SpawnClones);
+        world.Events.Add(ClonesAppear, () => perfectAlexander?.SetModelState(CalibratingModelState));
+        world.Events.Add(13.2f, () => SafeClone?.Cast(ActionId.FateOrdained1));
         world.Events.Add(FirstOrdainedOnProjections, () => OnProjections(state.FirstMotion ? ActionId.FateMotion1 : ActionId.FateStillness1, PerRole.All));
-        world.Events.Add(20.1f, () =>
+        world.Events.Add(20.25f, () =>
         {
             foreach (var role in state.Holders(FateAlphaDebuff.Defamation))
                 if (projections.TryGetValue(role, out var projection))
                     perfectAlexander?.CastFromHelper(ActionId.FateDefamation, at: projection.Placement());
         });
-        world.Events.Add(20.6f, () => OnProjections(ActionId.FateSharedSentence, state.Holders(FateAlphaDebuff.SharedSentence)));
-        world.Events.Add(21.1f, () =>
+        world.Events.Add(20.85f, () => OnProjections(ActionId.FateSharedSentence, state.Holders(FateAlphaDebuff.SharedSentence)));
+        world.Events.Add(21.33f, () =>
         {
             SafeClone?.Cast(ActionId.FateOrdained2);
             OnProjections(ActionId.FateAggravatedAssault, state.Holders(FateAlphaDebuff.AggravatedAssault));
@@ -97,18 +100,24 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         for (var k = 0; k < 3; k++)
         {
             var clone = state.SacramentOrder[k];
-            world.Events.Add(23.1f + Sacraments[k] - Sacraments[0], () => clones[clone]?.Cast(ActionId.FateSacrament));
+            world.Events.Add(23.37f + Sacraments[k] - Sacraments[0], () => clones[clone]?.Cast(ActionId.FateSacrament));
         }
         world.Events.Add(ProjectionsGone, DespawnProjections);
+        world.Events.Add(ClonesStepOut, ClonesLeave);
+        world.Events.Add(ClonesStepBack, () =>
+        {
+            foreach (var clone in clones) clone?.PlayActionTimeline(ActionTimelineId.WarpEnd);
+        });
+        world.Events.Add(CalibrationEnds + 1.2f, () => perfectAlexander?.SetModelState(0));
 
         // The present.
-        // Footage of a clear (lined up on Fate Calibration α's flash and the first Sacrament): he warps
-        // out about 2s after the calibration ends; the four Alexanders past the edge warp out together
-        // about 3s after the last Sacrament, and he warps back in as they go.
+        // He warps out about 3s after the calibration ends; the four Alexanders past the edge warp out
+        // together 4s after the last Sacrament, and he warps back in a second after.
         world.Events.Add(PerfectAlexanderGoes, PerfectAlexanderLeaves);
         world.Events.Add(FirstOrdained, () => Ordained(state.FirstMotion));
-        world.Events.Add(Plaints, Plaint);
-        world.Events.Add(Plaints + 0.4f, SharedSentence);
+        world.Events.Add(Obloquy, Defame);
+        world.Events.Add(Solidarity, SharedSentence);
+        world.Events.Add(SecondOrdained, Assault);
         world.Events.Add(SecondOrdained, () => Ordained(state.SecondMotion));
         for (var k = 0; k < 3; k++)
         {
@@ -123,16 +132,24 @@ public sealed class TeaP4FateAlphaScenario : IScenario
     public void Tick(float delta, float elapsed) { }
 
     private const float ProjectionsGone = 24.8f;
-    private const float PerfectAlexanderGoes = CalibrationEnds + 2.0f;
-    private static readonly float ClonesGo = Sacraments[^1] + 3.1f;
-    private static readonly float PerfectAlexanderBack = Sacraments[^1] + 4.0f;
+    private const float PerfectAlexanderGoes = 33.3f;
+    private static readonly float ClonesGo = Sacraments[^1] + 4.0f;
+    private static readonly float PerfectAlexanderBack = Sacraments[^1] + 5.0f;
+    // The four Alexanders past the edge show with the projections, step out as the calibration
+    // ends and back in for the present; he takes his calibrating look for as long.
+    private const float ClonesAppear = 6.1f;
+    private const float ClonesStepOut = 28.45f;
+    private const float ClonesStepBack = 30.24f;
+    private const byte CalibratingModelState = 4;
     private const float TetherAfterSpawn = 0.3f;
-    private const float FirstOrdainedOnProjections = 14.2f;
-    private const float SecondOrdainedOnProjections = 22.9f;
-    private const float SecondStep = 18.4f;
-    // The red ring on the floor about Perfect Alexander, where the projections stop.
-    private const float RingRadius = 13f;
-    private const float StepSpeed = 8f;
+    private const float FirstOrdainedOnProjections = 14.33f;
+    private const float SecondOrdainedOnProjections = 23.1f;
+    // The projections first split to either side of him, then take the ring's even spots.
+    private const float FirstStep = 9.3f;
+    private const float SplitX = 8f;
+    private static readonly float[] SplitZ = [-3f, -1f, 1f, 3f];
+    private const float RingRadius = 10f;
+    private const float StepSpeed = 6.2f;
     private const float WalkInRadius = 4f;
     private const float WalkInSpeed = 6f;
 
@@ -148,7 +165,7 @@ public sealed class TeaP4FateAlphaScenario : IScenario
             Placement: new Placement(Vector3.Zero, 0f)));
     }
 
-    // The four Alexanders past the north edge, facing the centre.
+    // The four Alexanders past the north edge, facing the centre, warping in.
     private void SpawnClones()
     {
         for (var i = 0; i < clones.Length; i++)
@@ -158,6 +175,7 @@ public sealed class TeaP4FateAlphaScenario : IScenario
                 BNpcBaseId: BNpcBaseId.PerfectAlexander, NameId: BNpcNameId.PerfectAlexander, Level: Level,
                 Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.Visible,
                 Placement: new Placement(at, 0f).Face(Vector3.Zero)));
+            clones[i]?.PlayActionTimeline(ActionTimelineId.WarpEnd);
         }
     }
 
@@ -200,11 +218,18 @@ public sealed class TeaP4FateAlphaScenario : IScenario
 
     // Each onto a spot of the ring of its own, the eight spread about it from a random turn, so a
     // projection may stop near where it stood or cross under him to the far side.
-    private void OntoRing()
+    // Four to each side of him, at random. UNVERIFIED who goes which way.
+    private void SplitEastAndWest()
     {
-        var turn = 45f * wanderRng.NextSingle();
-        var headings = Shuffled(Enumerable.Range(0, 8).Select(i => turn + 45f * i + 15f * (wanderRng.NextSingle() - 0.5f)));
-        StepTo(headings, RingRadius, StepSpeed);
+        var spots = Shuffled(Enumerable.Range(0, 8).Select(k => (float)k));
+        var i = 0;
+        foreach (var role in PerRole.All)
+            if (projections.TryGetValue(role, out var projection))
+            {
+                var k = (int)spots[i++ % spots.Count];
+                var x = k < 4 ? SplitX : -SplitX;
+                projection.MoveTo(new Vector3(x, 0f, SplitZ[k % 4]), StepSpeed);
+            }
     }
 
     // The eight even spots between the waymarks' lines, one each at random.
@@ -292,12 +317,16 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         }
     }
 
-    private void Plaint()
+    private void Defame()
+    {
+        foreach (var member in state.Holders(FateAlphaDebuff.Defamation).Select(Living).OfType<SimCharacter>())
+            perfectAlexander?.CastFromHelper(TeaActions.PlaintOfObloquy, member, at: member.Placement());
+    }
+
+    private void Assault()
     {
         foreach (var member in state.Holders(FateAlphaDebuff.AggravatedAssault).Select(Living).OfType<SimCharacter>())
             perfectAlexander?.CastFromHelper(TeaActions.PlaintOfSeverity, member);
-        foreach (var member in state.Holders(FateAlphaDebuff.Defamation).Select(Living).OfType<SimCharacter>())
-            perfectAlexander?.CastFromHelper(TeaActions.PlaintOfObloquy, member, at: member.Placement());
     }
 
     private void SharedSentence()
