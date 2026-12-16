@@ -29,8 +29,6 @@ public sealed class TopZone : IZone
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
         [
             new WaymarkLayout("Ring", Core.Game.WaymarkPresets.Ring(13.63f)),
-            // Lily Doll's: A north, 1-4 clockwise from north-east, all 12y out.
-            new WaymarkLayout("LilyDoll", Core.Game.WaymarkPresets.Ring(12f)),
         ];
 
     public DutyInitData DutyInitData => TopReplayData.DutyInitData;
