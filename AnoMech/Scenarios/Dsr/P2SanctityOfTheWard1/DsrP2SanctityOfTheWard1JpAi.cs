@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Dsr.P2SanctityOfTheWard1;
 // Lily Doll: pairs MT/ST, H1/H2, D1/D2, D3/D4. Sword 1 goes with the MT group (MT H1 D1 D3) to the
 // edge across from Zephirin, sword 2 with the ST group (ST H2 D2 D4) to the edge behind him; a
 // sword in the wrong group swaps with its partner. Both groups stand a little toward the side the
-// dashes turn, step on further that way once the second dash's spheres have gone, and look away
+// dashes turn, step on further that way as the second dash's spheres burst, and look away
 // from Thordan and the eye.
 public sealed class DsrP2SanctityOfTheWard1JpAi : IScenarioAi<DsrP2SanctityOfTheWard1State>
 {
@@ -30,8 +30,8 @@ public sealed class DsrP2SanctityOfTheWard1JpAi : IScenarioAi<DsrP2SanctityOfThe
 
     public const float EdgeRadius = 20f;
     public const float FirstOffsetDegrees = 11.7f;
-    public const float SecondOffsetDegrees = 33.3f;
-    public const float StepOnAt = 24.5f;
+    public const float SecondOffsetDegrees = 34f;
+    public const float StepOnAt = 24.15f;
 
     private DsrP2SanctityOfTheWard1State state = null!;
     private SimWorld world = null!;
