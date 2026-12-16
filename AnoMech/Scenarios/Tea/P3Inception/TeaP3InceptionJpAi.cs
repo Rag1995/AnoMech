@@ -80,8 +80,11 @@ public sealed class TeaP3InceptionJpAi : IScenarioAi<TeaP3InceptionState>
         return AiMove.Create(spots).NaturalOrder();
     }
 
-    private static IAiMove AroundTheHeart() =>
-        AiMove.Create(Enumerable.Range(0, 8).Select(i => (Vector2?)Flat(Geometry.OnCompass(45f * i, HeartReach))).ToArray())
+    // The True Heart stops short of the centre on its own side.
+    private IAiMove AroundTheHeart() =>
+        AiMove.Create(Enumerable.Range(0, 8)
+                .Select(i => (Vector2?)(HeartSide(0f, TeaP3InceptionScenario.HeartStopRadius) + Flat(Geometry.OnCompass(45f * i, HeartReach))))
+                .ToArray())
             .NaturalOrder();
 
     private IAiMove BesideTheHeart()

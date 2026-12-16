@@ -116,6 +116,8 @@ public static class TeaConstants
         public const uint JudgmentCrystalDrop = 18524;
         public const uint Aetheroplasm = 18546;
         public const uint UndyingAffection = 19020;
+        // The True Heart's, at the edge it flies off to, once it has awakened.
+        public const uint TrueHeartSuccess = 19024;
         public const uint Tetrashatter = 19080;
         public const uint Inception = 18526;
         public const uint SacramentInception = 18527;
