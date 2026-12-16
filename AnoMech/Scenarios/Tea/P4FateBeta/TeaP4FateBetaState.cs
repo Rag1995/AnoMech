@@ -30,30 +30,43 @@ public enum FateBetaDebuff
 // Sacrament.
 public sealed class TeaP4FateBetaState
 {
-    // Where each projection stands before its debuff shows, in the layout with the light beacon east;
-    // the other layout mirrors it east to west.
-    public static readonly IReadOnlyDictionary<FateBetaDebuff, Vector2> ProjectionSpots = new Dictionary<FateBetaDebuff, Vector2>
+    // The projections' first step, in the layout with the light beacon east (the other layout mirrors
+    // it east to west): a row south of Perfect Alexander, the light ones on the light beacon's side.
+    public static readonly IReadOnlyDictionary<FateBetaDebuff, Vector2> FirstSteps = new Dictionary<FateBetaDebuff, Vector2>
     {
-        [FateBetaDebuff.LightBeacon] = new(17.6f, 7.0f),
-        [FateBetaDebuff.LightSharedSentence] = new(-12.5f, -4.7f),
-        [FateBetaDebuff.LightNearTether] = new(9.0f, -9.7f),
-        [FateBetaDebuff.LightFarTether] = new(0.3f, 12.7f),
-        [FateBetaDebuff.DarkBeacon] = new(4.0f, 17.7f),
-        [FateBetaDebuff.DarkUntethered] = new(2.3f, 16.0f),
-        [FateBetaDebuff.DarkNearTether] = new(9.6f, 8.8f),
-        [FateBetaDebuff.DarkFarTether] = new(-9.9f, 9.2f),
+        [FateBetaDebuff.LightBeacon] = new(6.5f, 7.5f),
+        [FateBetaDebuff.LightSharedSentence] = new(10.4f, 7.3f),
+        [FateBetaDebuff.LightNearTether] = new(7.3f, 7.9f),
+        [FateBetaDebuff.LightFarTether] = new(5.3f, 5.7f),
+        [FateBetaDebuff.DarkBeacon] = new(-7.6f, 7.5f),
+        [FateBetaDebuff.DarkUntethered] = new(-3.8f, 7.3f),
+        [FateBetaDebuff.DarkNearTether] = new(-7.0f, 8.0f),
+        [FateBetaDebuff.DarkFarTether] = new(-8.8f, 5.7f),
     };
 
-    // Where each child's projection's forced march leaves it, in the same layout: the light children
-    // stop short of the light beacon, the dark ones at the wall or 20y on.
+    // Where each projection stands before its debuff shows, in the same layout.
+    public static readonly IReadOnlyDictionary<FateBetaDebuff, Vector2> ProjectionSpots = new Dictionary<FateBetaDebuff, Vector2>
+    {
+        [FateBetaDebuff.LightBeacon] = new(17.6f, 7.3f),
+        [FateBetaDebuff.LightSharedSentence] = new(-9.2f, -3.9f),
+        [FateBetaDebuff.LightNearTether] = new(7.1f, -7.1f),
+        [FateBetaDebuff.LightFarTether] = new(0.1f, 9.9f),
+        [FateBetaDebuff.DarkBeacon] = new(7.3f, 17.5f),
+        [FateBetaDebuff.DarkUntethered] = new(4.6f, 16.4f),
+        [FateBetaDebuff.DarkNearTether] = new(7.1f, 7.0f),
+        [FateBetaDebuff.DarkFarTether] = new(-7.0f, 7.0f),
+    };
+
+    // Where each child's projection's forced march leaves it, in the same layout: the tethered light
+    // children walk right into the light beacon, the dark ones off to the edge or across.
     public static readonly IReadOnlyDictionary<FateBetaDebuff, Vector2> MarchEnds = new Dictionary<FateBetaDebuff, Vector2>
     {
-        [FateBetaDebuff.LightSharedSentence] = new(7.2f, 1.8f),
-        [FateBetaDebuff.LightNearTether] = new(15.3f, 3.6f),
-        [FateBetaDebuff.LightFarTether] = new(14.6f, 8.8f),
-        [FateBetaDebuff.DarkUntethered] = new(-16.5f, 8.3f),
-        [FateBetaDebuff.DarkNearTether] = new(14.6f, -7.3f),
-        [FateBetaDebuff.DarkFarTether] = new(-18.4f, 3.6f),
+        [FateBetaDebuff.LightSharedSentence] = new(13.0f, 5.3f),
+        [FateBetaDebuff.LightNearTether] = new(17.6f, 7.3f),
+        [FateBetaDebuff.LightFarTether] = new(17.5f, 7.3f),
+        [FateBetaDebuff.DarkUntethered] = new(-17.5f, 7.3f),
+        [FateBetaDebuff.DarkNearTether] = new(6.8f, -10.4f),
+        [FateBetaDebuff.DarkFarTether] = new(-4.1f, -4.9f),
     };
 
     public IReadOnlyDictionary<PartyRole, FateBetaDebuff> Debuffs { get; }
@@ -72,6 +85,8 @@ public sealed class TeaP4FateBetaState
     public PartyRole Holder(FateBetaDebuff debuff) => Debuffs.First(d => d.Value == debuff).Key;
 
     public static bool IsLight(FateBetaDebuff debuff) => debuff <= FateBetaDebuff.LightFarTether;
+
+    public Vector2 FirstStep(FateBetaDebuff debuff) => InLayout(FirstSteps[debuff]);
 
     public Vector2 ProjectionSpot(FateBetaDebuff debuff) => InLayout(ProjectionSpots[debuff]);
 

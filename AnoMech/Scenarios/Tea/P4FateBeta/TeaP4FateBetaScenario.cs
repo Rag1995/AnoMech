@@ -20,22 +20,21 @@ namespace AnoMech.Scenarios.Tea.P4FateBeta;
 // the party lives the same: the forced marches, the tethers and the Shared Sentence, the J Jumps on the
 // farthest players, the stack or spread on the beacons and the donut around that jumper.
 //
-// Timeline after cactbot's and BossMod Reborn's TEA modules; the projections' steps after Lodestone
-// write-ups of what they do.
+// Timeline after cactbot's and BossMod Reborn's TEA modules.
 public sealed class TeaP4FateBetaScenario : IScenario
 {
     private const float CalibrationStarts = 8.2f;
-    private const float CalibrationEnds = 43.2f;
-    public const float Ordained = 48.0f;
-    public const float ForcedMarch = 49.5f;
-    // UNVERIFIED: how far and how fast a forced march goes.
+    private const float CalibrationEnds = 43.1f;
+    public const float Ordained = 48.16f;
+    // The march runs 5y/s from about 0.9s into the orders until they wear off, 5s after they land.
+    public const float ForcedMarch = 49.05f;
     public const float ForcedMarchDistance = 20f;
-    public const float ForcedMarchSeconds = 3.0f;
-    public const float TethersResolve = 54.2f;
-    public const float Jumps = 55.2f;
-    public const float OpticalSight = 59.2f;
-    public const float Reprobation = 61.3f;
-    public const float Sacrament = 66.2f;
+    public const float ForcedMarchSeconds = 4.0f;
+    public const float TethersResolve = 55.2f;
+    public const float Jumps = 56.3f;
+    public const float OpticalSight = 60.35f;
+    public const float Reprobation = 62.4f;
+    public const float Sacrament = 67.3f;
 
     public string Name => "Fate Calibration β";
     public IPhase Phase => TeaZone.P4;
@@ -46,12 +45,21 @@ public sealed class TeaP4FateBetaScenario : IScenario
     public float BgmSecondsAtStart => 127.3f;
 
     private const float TetherAfterSpawn = 0.3f;
-    // The projections step twice, as through Fate Calibration α: first onto the red ring about Perfect
-    // Alexander, each to a spot of its own, then to the spot its debuff puts it on.
-    private const float SurroundHim = 9.0f;
-    private const float TakeTheirSpots = 13.8f;
-    private const float RingRadius = 13f;
-    private const float ProjectionSpeed = 8f;
+    // The projections step twice: first into a row south of Perfect Alexander, then to the spot their
+    // debuffs put them on; they march as the players will, all at about 6.2y/s.
+    private const float ProjectionsAppear = 6.37f;
+    private const float FirstStep = 9.3f;
+    private const float TakeTheirSpots = 13.3f;
+    private const float ProjectionSpeed = 6.2f;
+    private const float ProjectionsMarchAt = 18.3f;
+    private const float ProjectionMarchSeconds = 4.2f;
+    // The four Alexanders past the edge show with the projections, step out before the calibration
+    // ends and back in for the present; he takes his calibrating look for as long.
+    private const float ClonesAppear = 6.14f;
+    private const float ClonesStepOut = 39.4f;
+    private const float ClonesStepBack = 43.25f;
+    private const float PerfectAlexanderGoes = 46.2f;
+    private const byte CalibratingModelState = 4;
     private const float JumpLands = 0.93f;
     // UNVERIFIED: how close a light child may march to the light beacon.
     private const float ContactReach = 1f;
@@ -67,7 +75,6 @@ public sealed class TeaP4FateBetaScenario : IScenario
     private SimEnemy? perfectAlexander;
     private readonly SimEnemy?[] clones = new SimEnemy?[4];
     private readonly Dictionary<FateBetaDebuff, SimEnemy> projections = new();
-    private Rng ringRng = Rng.Detached;
     // Each follower's march walks it to an invisible helper of its own.
     private readonly Dictionary<SimCharacter, SimEnemy> marchTo = new();
     // Light children that will walk into the light beacon.
@@ -85,7 +92,6 @@ public sealed class TeaP4FateBetaScenario : IScenario
         marchTo.Clear();
         doomed.Clear();
         projectionMarches.Clear();
-        ringRng = world.Rng.Fork("projections");
         DiagnosticLog.Info($"[TeaP4FateBeta] Roll: {(state.Mirrored ? "light beacon west" : "light beacon east")}, {(state.Stack ? "stack" : "spread")}, "
                            + $"Radiant Sacrament from Alexander {state.SacramentClone}, debuffs {string.Join(" ", PerRole.All.Select(r => $"{r}={state.DebuffOf(r)}"))}.");
 
@@ -94,38 +100,40 @@ public sealed class TeaP4FateBetaScenario : IScenario
 
         world.Events.Add(0f, SpawnPerfectAlexander);
         world.Events.Add(0f, () => perfectAlexander?.Cast(ActionId.FateProjectionBeta));
-        world.Events.Add(6.2f, Project);
+        world.Events.Add(ProjectionsAppear, Project);
+        world.Events.Add(ClonesAppear, () => perfectAlexander?.SetModelState(CalibratingModelState));
         world.Events.Add(CalibrationStarts, () => perfectAlexander?.Cast(ActionId.FateCalibrationBeta));
         // UNVERIFIED: the future's sky for as long as Fate Calibration β casts.
         world.Events.Add(CalibrationStarts, () => world.Map.SetWeather(Weather.FateProjection));
-        world.Events.Add(SurroundHim, OntoRing);
+        world.Events.Add(FirstStep, ProjectionsStepOff);
         world.Events.Add(TakeTheirSpots, ProjectionsTakeTheirSpots);
 
         // The future, on the projections.
-        world.Events.Add(13.0f, () => SpawnClones(warp: false));
-        world.Events.Add(18.2f, ShowFates);
-        world.Events.Add(18.6f, ProjectionsMarch);
-        world.Events.Add(18.6f + ForcedMarchSeconds, EndProjectionMarches);
-        world.Events.Add(20.0f, () => KillTethered(FateBetaDebuff.LightNearTether, FateBetaDebuff.DarkNearTether));
+        world.Events.Add(ClonesAppear, () => SpawnClones(warp: true));
+        world.Events.Add(18.15f, ShowFates);
+        world.Events.Add(ProjectionsMarchAt, ProjectionsMarch);
+        world.Events.Add(ProjectionsMarchAt + ProjectionMarchSeconds, EndProjectionMarches);
+        world.Events.Add(20.4f, () => KillTethered(FateBetaDebuff.LightNearTether, FateBetaDebuff.DarkNearTether));
         world.Events.Add(21.3f, () => KillTethered(FateBetaDebuff.LightFarTether, FateBetaDebuff.DarkFarTether));
-        world.Events.Add(22.3f, () => OnProjection(ActionId.FateSharedSentence, FateBetaDebuff.LightSharedSentence));
-        world.Events.Add(23.2f, ProjectionJumps);
-        world.Events.Add(28.7f, () => clones[state.StillClone]?.Cast(state.Stack ? ActionId.FateOpticalSightStack : ActionId.FateOpticalSightSpread));
-        world.Events.Add(30.8f, () =>
+        world.Events.Add(22.39f, () => OnProjection(ActionId.FateSharedSentence, FateBetaDebuff.LightSharedSentence));
+        world.Events.Add(23.29f, ProjectionJumps);
+        world.Events.Add(28.86f, () => clones[state.StillClone]?.Cast(state.Stack ? ActionId.FateOpticalSightStack : ActionId.FateOpticalSightSpread));
+        world.Events.Add(30.94f, () =>
         {
             var kill = state.Stack ? ActionId.FateKillBeaconStack : ActionId.FateKillBeaconSpread;
             OnProjection(kill, FateBetaDebuff.LightBeacon);
             OnProjection(kill, FateBetaDebuff.DarkBeacon);
         });
-        world.Events.Add(34.2f, () => clones[state.SacramentClone]?.Cast(ActionId.FateRadiantSacrament));
+        world.Events.Add(34.33f, () => clones[state.SacramentClone]?.Cast(ActionId.FateRadiantSacrament));
         world.Events.Add(36.0f, DespawnProjections);
-        world.Events.Add(40.2f, ClonesLeave);
-        world.Events.Add(42.2f, DespawnClones);
+        world.Events.Add(ClonesStepOut, ClonesLeave);
+        world.Events.Add(ClonesStepOut + 2.0f, DespawnClones);
         world.Events.Add(CalibrationEnds, () => world.Map.SetWeather(Weather.FairSkiesP4));
 
         // The present.
-        world.Events.Add(CalibrationEnds + 2.0f, PerfectAlexanderLeaves);
-        world.Events.Add(47.0f, () => SpawnClones(warp: true));
+        world.Events.Add(ClonesStepBack, () => SpawnClones(warp: true));
+        world.Events.Add(CalibrationEnds + 1.1f, () => perfectAlexander?.SetModelState(0));
+        world.Events.Add(PerfectAlexanderGoes, PerfectAlexanderLeaves);
         world.Events.Add(Ordained, OrdainTheParty);
         world.Events.Add(ForcedMarch, MarchTheParty);
         world.Events.Add(ForcedMarch + ForcedMarchSeconds, EndMarch);
@@ -134,9 +142,9 @@ public sealed class TeaP4FateBetaScenario : IScenario
         world.Events.Add(OpticalSight, ShowOpticalSight);
         world.Events.Add(Reprobation, Reprobations);
         world.Events.Add(Sacrament, () => clones[state.SacramentClone]?.Cast(TeaActions.RadiantSacrament));
-        world.Events.Add(Sacrament + 2.0f, ClonesLeave);
-        world.Events.Add(Sacrament + 4.0f, DespawnClones);
-        world.Events.Add(Sacrament + 5.0f, PerfectAlexanderReturns);
+        world.Events.Add(Sacrament + 4.1f, ClonesLeave);
+        world.Events.Add(Sacrament + 6.0f, DespawnClones);
+        world.Events.Add(Sacrament + 5.1f, PerfectAlexanderReturns);
     }
 
     public void Tick(float delta, float elapsed) { }
@@ -199,18 +207,10 @@ public sealed class TeaP4FateBetaScenario : IScenario
         }
     }
 
-    private void OntoRing()
+    private void ProjectionsStepOff()
     {
-        var turn = 45f * ringRng.NextSingle();
-        var headings = Enumerable.Range(0, 8).Select(i => turn + 45f * i + 15f * (ringRng.NextSingle() - 0.5f)).ToList();
-        for (var i = headings.Count - 1; i > 0; i--)
-        {
-            var j = Math.Min((int)(ringRng.NextSingle() * (i + 1)), i);
-            (headings[i], headings[j]) = (headings[j], headings[i]);
-        }
-        var next = 0;
-        foreach (var projection in projections.Values)
-            projection.MoveTo(Geometry.OnCompass(headings[next++ % headings.Count], RingRadius), ProjectionSpeed);
+        foreach (var (debuff, projection) in projections)
+            projection.MoveTo(Ground(state.FirstStep(debuff)), ProjectionSpeed);
     }
 
     private void ProjectionsTakeTheirSpots()
@@ -254,8 +254,7 @@ public sealed class TeaP4FateBetaScenario : IScenario
             if (world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.Helper, Level: 1, Targetable: false,
                     EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
                     Placement: new Placement(Ground(end), 0f))) is not { } helper) continue;
-            var distance = Vector2.Distance(Flat(projection.Position), end);
-            projection.ForceFollow(helper, MathF.Max(distance, 1f) / ForcedMarchSeconds);
+            projection.ForceFollow(helper, ProjectionSpeed);
             projectionMarches.Add((projection, helper));
         }
     }
