@@ -38,9 +38,9 @@ public sealed class DsrP2SanctityOfTheWard2Scenario : IScenario
     public const float LateTowersResolve = 31.70f;
     public const float LateTowerRadius = 18f;
     private const float CometFallsAfter = 0.75f;
-    // UNVERIFIED: the distance at which a new comet sets off Holy Impact; only bounded by comets
-    // retail left 7y apart.
-    public const float CometLinkRange = 5f;
+    // A comet landing within this of another sets off Holy Impact. UNVERIFIED against retail, whose
+    // comets were only ever seen 7y apart.
+    public const float CometLinkRange = 4f;
     private const float StakeRadius = 12f;
     private const float VoidzonesSpentAt = 28.33f;
     private const float SpentVoidzoneFadeOut = 3.2f;
