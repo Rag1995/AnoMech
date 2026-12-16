@@ -15,7 +15,7 @@ namespace AnoMech.Scenarios.Tea.P3Inception;
 // Alexander Prime's Inception Formation, through Brute Justice's Super Jump. Time 0 is Inception
 // Formation's cast. Alexander Prime takes the north or south edge and Shanoa the opposite one, Brute
 // Justice the west edge and Cruise Chaser the east. Four plasmaspheres appear past the edge, tethered
-// to four players, and drift toward them, shrinking as they go, until they blow up (6y) and leave a
+// to four players, and drift toward them until they blow up (6y) and leave a
 // green puddle; the other four drop Judgment Crystals (5y). The True Heart appears past Shanoa and
 // sets off straight for the centre, toward Alexander Prime; the crystals it meets shatter in pairs,
 // nearer pair first, each with a light raidwide, and it turns golden and stops short of the centre,
@@ -67,12 +67,10 @@ public sealed class TeaP3InceptionScenario : IScenario
     public object SettingsOverrides => settingsWindow.Overrides;
 
     // The spheres reach their players and blow about 15-16s after they appear.
-    // UNVERIFIED: how close a sphere comes before it blows up, how often it shrinks, how long its
-    // puddle lasts and how close the True Heart comes to a crystal to shatter it.
+    // UNVERIFIED: how close a sphere comes before it blows up, and how long its puddle lasts.
     private const float SphereSpeed = 2.3f;
     private const float SphereBlowsWithin = 3f;
     private const float SpheresBlowBy = 31f;
-    private const float SphereShrinksEvery = 3f;
     private const float PuddleSeconds = 10f;
     // It reaches the edge about 3.2s after it sets off.
     private const float HeartFlightSpeed = 7f;
@@ -216,14 +214,6 @@ public sealed class TeaP3InceptionScenario : IScenario
                 world.Tether(sphere, member, TetherId.Plasmasphere);
                 sphere.SetTarget(member, follow: true, speed: SphereSpeed);
             });
-            for (var k = 0; k < BNpcStateId.PlasmasphereShrinks.Length; k++)
-            {
-                var shrink = BNpcStateId.PlasmasphereShrinks[k];
-                world.Events.Add(SphereShrinksEvery * (k + 1), () =>
-                {
-                    if (spheres.ContainsKey(sphere)) sphere.ActorControl.Transform(shrink);
-                });
-            }
         }
     }
 
