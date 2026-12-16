@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
@@ -14,6 +15,7 @@ public sealed class TeaP3InceptionJpAi : IScenarioAi<TeaP3InceptionState>
     private const float Exact = 0f;
     private const float GatherOut = 8f;
     private const float SideOfHeart = 18f;
+    private const float HeartReach = 3f;
 
     private TeaP3InceptionState state = null!;
 
@@ -30,6 +32,7 @@ public sealed class TeaP3InceptionJpAi : IScenarioAi<TeaP3InceptionState>
             arrivalTime: TeaP3InceptionScenario.Shatter - 0.4f);
         ai.Move(TeaP3InceptionScenario.Shatter + 0.5f, Flarethrowers, Exact,
             arrivalTime: TeaP3InceptionScenario.Flarethrowers[0] - 0.5f);
+        ai.Move(TeaP3InceptionScenario.Flarethrowers[2] + 0.6f, AroundTheHeart, Exact);
         ai.Move(TeaP3InceptionScenario.HeartFlies + 0.2f, BesideTheHeart, Exact,
             arrivalTime: TeaP3InceptionScenario.Resolve - 0.4f);
         ai.Move(TeaP3InceptionScenario.Sacrament + 0.7f, ChaserBaits, Exact,
@@ -72,10 +75,14 @@ public sealed class TeaP3InceptionJpAi : IScenarioAi<TeaP3InceptionState>
             {
                 PartyRole.MainTank => new Vector2(justice + 5.7f, 0f),
                 PartyRole.OffTank => HeartSide(justice + 1.2f, 4f),
-                _ => PrimeSide(justice + 2.9f, 7.5f),
+                _ => PrimeSide(justice + 7.4f, 14.5f),
             };
         return AiMove.Create(spots).NaturalOrder();
     }
+
+    private static IAiMove AroundTheHeart() =>
+        AiMove.Create(Enumerable.Range(0, 8).Select(i => (Vector2?)Flat(Geometry.OnCompass(45f * i, HeartReach))).ToArray())
+            .NaturalOrder();
 
     private IAiMove BesideTheHeart()
     {
