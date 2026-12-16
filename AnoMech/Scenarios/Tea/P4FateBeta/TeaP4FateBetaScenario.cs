@@ -72,6 +72,8 @@ public sealed class TeaP4FateBetaScenario : IScenario
     private readonly Dictionary<SimCharacter, SimEnemy> marchTo = new();
     // Light children that will walk into the light beacon.
     private readonly List<SimCharacter> doomed = [];
+    // The children's projections are marched the same way, each to the helper on its march's end.
+    private readonly List<(SimEnemy Projection, SimEnemy Helper)> projectionMarches = [];
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -82,6 +84,7 @@ public sealed class TeaP4FateBetaScenario : IScenario
         projections.Clear();
         marchTo.Clear();
         doomed.Clear();
+        projectionMarches.Clear();
         ringRng = world.Rng.Fork("projections");
         DiagnosticLog.Info($"[TeaP4FateBeta] Roll: {(state.Mirrored ? "light beacon west" : "light beacon east")}, {(state.Stack ? "stack" : "spread")}, "
                            + $"Radiant Sacrament from Alexander {state.SacramentClone}, debuffs {string.Join(" ", PerRole.All.Select(r => $"{r}={state.DebuffOf(r)}"))}.");
@@ -102,6 +105,7 @@ public sealed class TeaP4FateBetaScenario : IScenario
         world.Events.Add(13.0f, () => SpawnClones(warp: false));
         world.Events.Add(18.2f, ShowFates);
         world.Events.Add(18.6f, ProjectionsMarch);
+        world.Events.Add(18.6f + ForcedMarchSeconds, EndProjectionMarches);
         world.Events.Add(20.0f, () => KillTethered(FateBetaDebuff.LightNearTether, FateBetaDebuff.DarkNearTether));
         world.Events.Add(21.3f, () => KillTethered(FateBetaDebuff.LightFarTether, FateBetaDebuff.DarkFarTether));
         world.Events.Add(22.3f, () => OnProjection(ActionId.FateSharedSentence, FateBetaDebuff.LightSharedSentence));
@@ -239,15 +243,31 @@ public sealed class TeaP4FateBetaScenario : IScenario
             world.Tether(a, b, tetherId, seconds);
     }
 
-    // The light children toward the light beacon, the dark ones away from the dark beacon.
+    // The light children toward the light beacon, the dark ones away from the dark beacon, out of their
+    // hands as the players' are: their orders lock them, so a walk order would not move them. The
+    // beacons stay where they stand.
     private void ProjectionsMarch()
     {
         foreach (var (debuff, projection) in projections)
-            if (state.MarchEnd(debuff) is { } end)
-            {
-                var distance = Vector2.Distance(Flat(projection.Position), end);
-                projection.MoveTo(Ground(end), MathF.Max(distance, 1f) / ForcedMarchSeconds);
-            }
+        {
+            if (state.MarchEnd(debuff) is not { } end || !projection.IsActive) continue;
+            if (world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.Helper, Level: 1, Targetable: false,
+                    EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
+                    Placement: new Placement(Ground(end), 0f))) is not { } helper) continue;
+            var distance = Vector2.Distance(Flat(projection.Position), end);
+            projection.ForceFollow(helper, MathF.Max(distance, 1f) / ForcedMarchSeconds);
+            projectionMarches.Add((projection, helper));
+        }
+    }
+
+    private void EndProjectionMarches()
+    {
+        foreach (var (projection, helper) in projectionMarches)
+        {
+            if (projection.IsActive) projection.ForceFollow(null);
+            helper.Despawn();
+        }
+        projectionMarches.Clear();
     }
 
     private void KillTethered(FateBetaDebuff light, FateBetaDebuff dark)
