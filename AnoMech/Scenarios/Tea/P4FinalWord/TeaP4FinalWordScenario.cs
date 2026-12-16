@@ -21,16 +21,16 @@ namespace AnoMech.Scenarios.Tea.P4FinalWord;
 // for the seats a human holds; a bot's counts as done.
 public sealed class TeaP4FinalWordScenario : IScenario
 {
-    private const float Debuffs = 4.8f;
+    private const float Debuffs = 4.75f;
     public const float FirstOrdained = 11.1f;
-    private const float Ordained = 14.6f;
+    private const float Ordained = 14.7f;
+    // The march runs 5y/s from about 0.9s into the orders until they wear off, 5s after they land.
     public const float ForcedMarch = 15.6f;
-    // UNVERIFIED: how far and how fast a forced march goes.
     public const float ForcedMarchDistance = 20f;
-    public const float ForcedMarchSeconds = 3.0f;
-    public const float SecondOrdained = 21.2f;
-    public static readonly float[] OpticalSights = [28.4f, 34.6f];
-    public static readonly float[] Reprobations = [33.5f, 39.6f];
+    public const float ForcedMarchSeconds = 4.0f;
+    public const float SecondOrdained = 22.2f;
+    public static readonly float[] OpticalSights = [29.4f, 35.55f];
+    public static readonly float[] Reprobations = [34.5f, 40.6f];
 
     public string Name => "The Final Word";
     public IPhase Phase => TeaZone.P4;

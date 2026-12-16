@@ -17,7 +17,7 @@ namespace AnoMech.Scenarios.Tea.P4AlmightyJudgment;
 // Timeline after cactbot's and BossMod Reborn's TEA modules.
 public sealed class TeaP4AlmightyJudgmentScenario : IScenario
 {
-    public static readonly float[] Reveals = [6.2f, 8.2f, 10.2f];
+    public static readonly float[] Reveals = [6.1f, 8.15f, 10.1f];
     public static readonly float[] Strikes = [14.2f, 16.2f, 18.2f];
 
     public string Name => "Almighty Judgment";
