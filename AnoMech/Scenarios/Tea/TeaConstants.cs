@@ -72,12 +72,6 @@ public static class TeaConstants
         public const uint PlasmaspherePuddle = 0x1EA1C9;
     }
 
-    // BNpcState rows a plasmasphere steps down through as it drifts: 0.85, 0.7, 0.55 and 0.4 of its
-    // full size. UNVERIFIED that these are the plasmasphere's and how often it steps.
-    public static class BNpcStateId
-    {
-        public static readonly uint[] PlasmasphereShrinks = [152, 153, 154, 155];
-    }
 
     public static class ActionId
     {
