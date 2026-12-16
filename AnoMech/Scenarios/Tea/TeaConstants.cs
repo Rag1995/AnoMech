@@ -67,6 +67,16 @@ public static class TeaConstants
         public const uint Wormhole2 = 0x1EA1E0;
         public const uint Wormhole3 = 0x1EA1E1;
         public const uint WormholesEntityId = 0x4000EC28u;
+
+        // The green puddle a plasmasphere leaves where it blows up.
+        public const uint PlasmaspherePuddle = 0x1EA1C9;
+    }
+
+    // BNpcState rows a plasmasphere steps down through as it drifts: 0.85, 0.7, 0.55 and 0.4 of its
+    // full size. UNVERIFIED that these are the plasmasphere's and how often it steps.
+    public static class BNpcStateId
+    {
+        public static readonly uint[] PlasmasphereShrinks = [152, 153, 154, 155];
     }
 
     public static class ActionId

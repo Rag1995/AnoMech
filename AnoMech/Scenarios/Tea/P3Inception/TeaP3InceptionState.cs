@@ -45,13 +45,17 @@ public sealed class TeaP3InceptionState
 
     public IReadOnlyList<PartyRole> Holders(InceptionDebuff debuff) => PerRole.All.Where(r => DebuffOf(r) == debuff).ToList();
 
-    public Vector2 SphereSpawn(int sphere) => sphere switch
+    // Outside the arena's edge, two on Brute Justice's side toward Alexander Prime and two on Cruise
+    // Chaser's toward Shanoa. UNVERIFIED: how far out.
+    public const float SphereSpawnRadius = 22f;
+
+    public Vector2 SphereSpawn(int sphere) => Vector2.Normalize(sphere switch
     {
         0 => new Vector2(-18.1f, 7f * PrimeSide),
         1 => new Vector2(-19.3f, 2f * PrimeSide),
         2 => new Vector2(18.8f, -5f * PrimeSide),
         _ => new Vector2(17.3f, -9f * PrimeSide),
-    };
+    }) * SphereSpawnRadius;
 
     public TeaP3InceptionState(Rng rng, TeaP3InceptionStateOverrides overrides)
     {
