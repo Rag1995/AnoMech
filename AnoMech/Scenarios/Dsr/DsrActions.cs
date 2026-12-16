@@ -257,11 +257,84 @@ public static class DsrActions
         DeathExplanation = "too close to a Brightsphere as it burst",
     };
 
+    // A two-player share: its target and whoever stands with them.
+    public static readonly EnemyAction HiemalStormHit = new(ActionId.HiemalStormHit)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(split: Stack(2))],
+        Timing = new() { ImpactDelay = 0.25f },
+        DeathExplanation = "took Hiemal Storm without a partner",
+    };
+
+    // Retail's cast bars on these are 7.2s against the sheet's 7.5s.
+    public static readonly EnemyAction HeavensStakeHit = new(ActionId.HeavensStakeHit)
+    {
+        Cast = new() { AnimationLock = 1.1f, CastSecondsOverride = 7.2f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.3f },
+        DeathExplanation = "in a Heavens' Stake circle",
+    };
+
+    public static readonly EnemyAction HeavensStakeDonut = new(ActionId.HeavensStakeDonut)
+    {
+        Cast = new() { AnimationLock = 1.1f, CastSecondsOverride = 7.2f },
+        Area = new() { Size = 15f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.3f },
+        DeathExplanation = "outside Heavens' Stake's ring",
+    };
+
+    // One soaker each; an empty tower sets off Eternal Conviction.
+    public static readonly EnemyAction ConvictionEarlyTowersHit = new(ActionId.ConvictionEarlyTowersHit)
+    {
+        Cast = new() { AnimationLock = 1.1f, CastSecondsOverride = 11.7f },
+        Effects = [Damage()],
+        Timing = new() { ImpactDelay = 0.18f },
+    };
+
+    public static readonly EnemyAction ConvictionLateTowersHit = new(ActionId.ConvictionLateTowersHit)
+    {
+        Cast = new() { AnimationLock = 1.1f, CastSecondsOverride = 10.7f },
+        Effects = [Damage()],
+        Timing = new() { ImpactDelay = 0.23f },
+    };
+
+    public static readonly EnemyAction EternalConviction = new(ActionId.EternalConviction)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "a Conviction tower went unsoaked",
+    };
+
+    public static readonly EnemyAction HolyCometHit = new(ActionId.HolyCometHit)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage()],
+        Timing = new() { ImpactDelay = 0.1f },
+    };
+
+    // A comet dropped too close to one already down.
+    public static readonly EnemyAction HolyImpact = new(ActionId.HolyImpact)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.6f },
+        DeathExplanation = "a Holy Comet landed too close to another",
+    };
+
     public static readonly EnemyAction FaithUnmoving = new(ActionId.FaithUnmoving)
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(), Knockback(KnockbackId.FaithUnmoving, knockbackDelay: 0.54f)],
         Timing = new() { ImpactDelay = 0.92f },
+    };
+
+    // P2's, which Arm's Length and Surecast stop. Retail's cast bar is 3.7s against the sheet's 4s.
+    public static readonly EnemyAction FaithUnmovingP2 = FaithUnmoving with
+    {
+        Cast = new() { AnimationLock = 2.1f, CastSecondsOverride = 3.7f },
+        Effects = [Damage(), Knockback(KnockbackId.FaithUnmoving, knockbackDelay: 0.54f, ignoresKbi: false)],
     };
 
     public static readonly EnemyAction HeavensflameHit = new(ActionId.HeavensflameHit)

@@ -72,6 +72,7 @@ public static class DsrConstants
         public const uint SerHermenost = 12636;
         public const uint SerHaumeric = 12638;
         public const uint Brightsphere = 13070;
+        public const uint HolyComet = 12591;
         public const uint Vedrfolnir = 12646;
         public const uint VidofnirP5 = 12631;
         public const uint DarkscaleP5 = 12630;
@@ -101,6 +102,7 @@ public static class DsrConstants
         public const uint SerHermenost = 3640;
         public const uint SerHaumeric = 3643;
         public const uint Brightsphere = 4385;
+        public const uint HolyComet = 11321;
         public const uint Vedrfolnir = 3984;
         public const uint Vidofnir = 11314;
         public const uint Darkscale = 3983;
@@ -129,6 +131,7 @@ public static class DsrConstants
         public const uint SerHermenost = 0x87C9A2;
         public const uint SerHaumeric = 0x87C990;
         public const uint Brightsphere = 0x875CF7;
+        public const uint HolyComet = 0x87C992;
         public const uint Vedrfolnir = 0x88AD0A;
         public const uint VidofnirP5 = 0x88AD11;
         public const uint DarkscaleP5 = 0x88AD10;
@@ -253,6 +256,19 @@ public static class DsrConstants
         public const uint ShiningBlade = 0x63E2;
         public const uint SacredSever = 0x63E3;
         public const uint BrightFlare = 0x62CF;
+        public const uint EternalConviction = 0x63E0;
+        public const uint HiemalStorm = 0x63E6;
+        public const uint HiemalStormHit = 0x63E7;
+        public const uint HolyComet = 0x63E8;
+        public const uint HolyCometHit = 0x63E9;
+        public const uint HolyImpact = 0x63EA;
+        public const uint HeavensStake = 0x6FAE;
+        public const uint HeavensStakeHit = 0x6FAF;
+        public const uint HeavensStakeDonut = 0x6FB0;
+        public const uint ConvictionLateTowers = 0x6FEA;
+        public const uint ConvictionLateTowersHit = 0x6FEB;
+        public const uint ConvictionEarlyTowers = 0x737B;
+        public const uint ConvictionEarlyTowersHit = 0x737C;
     }
 
     public static class Designations
@@ -308,6 +324,8 @@ public static class DsrConstants
         // Sacred Sever's first and second targets.
         public const uint SwordOne = 0x32;
         public const uint SwordTwo = 0x33;
+        // Holy Comet's two targets.
+        public const uint Prey = 0x11D;
     }
 
     public static class TetherId
@@ -342,6 +360,8 @@ public static class DsrConstants
         public const uint LiquidHeavenPuddle = 2012804;
         public const uint MeteorCircleMark = 2012807;
         public const uint AkhMornFire = 2012803;
+        public const uint HeavensStakeFire = 2012806;
+        public const uint HiemalStormIce = 2012802;
     }
 
     public static class TimelineId

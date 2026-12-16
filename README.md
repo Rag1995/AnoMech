@@ -23,6 +23,7 @@
 - 絕境龍詩戰爭
   - 場標：JP · Lily Doll（在主視窗「Waymarks」下拉選單選擇）
   - P2 聖杖前半（Sanctity of the Ward 1）：新場景＋JP · Lily Doll（ゼフィラン基準，剣1＋MT組→對角、剣2＋ST組→後方，組內不符者與搭檔交換）
+  - P2 聖杖後半（Sanctity of the Ward 2）：新場景＋JP · Lily Doll（コメットハムカツ：基本散開 A MT/D3、B D2/H2、C ST/D4、D H1/D1，彗星 AC 固定；1 塔外周 1 個→彗星組外周、無職內周順時針，外周 2 個→對角＞十字＞順時針；2 塔彗星組十字、無職 × 位）
   - P3 尼德霍格（Dive from Grace／4 塔）：JP · Lily Doll（↓D B↑ 固定，4 塔近戰調整，日服野良）
   - P5 死刻（Death of the Heavens）：JP · Lily Doll（こまぞう式改，日服野良）
   - P6 邪念之炎（Wroth Flames）：JP · Lily Doll（優先順序排列，日服野良）
