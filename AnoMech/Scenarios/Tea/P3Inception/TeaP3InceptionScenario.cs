@@ -35,23 +35,24 @@ public sealed class TeaP3InceptionScenario : IScenario
     private const float CrystalCast = 15.5f;
     public const float CrystalMarkers = 19.2f;
     public const float CrystalsDrop = 24.3f;
-    // The True Heart waits at the edge past Shanoa, then walks in and stops 9.4y short of the centre;
-    // the nearer two crystals shatter at 30.0s, the other two at 30.9s.
-    private const float HeartAppears = 25.3f;
-    private const float HeartSetsOff = 29.8f;
-    // UNVERIFIED: its speed.
-    private const float HeartSpeed = 5.5f;
+    // The True Heart waits at the edge past Shanoa, then walks in and stops 6.8y short of the centre;
+    // the nearer two crystals shatter as it passes them, the other two as it reaches them, and it
+    // takes the Enigma Codex.
+    private const float HeartAppears = 24.75f;
+    private const float HeartSetsOff = 29.6f;
+    private const float HeartSpeed = 10.4f;
     private const float HeartStartRadius = 21f;
-    public const float HeartStopRadius = 9.4f;
-    public const float Shatter = 30.0f;
-    private const float SecondShatter = 30.94f;
+    public const float HeartStopRadius = 6.78f;
+    public const float Shatter = 30.34f;
+    private const float SecondShatter = 31.23f;
+    private const float HeartAwakens = 31.86f;
     public static readonly float[] Flarethrowers = [35.6f, 37.8f, 39.9f];
     public const float Debuffs = 41.9f;
     private const float InceptionCast = 42.1f;
-    // The party beats on the True Heart in the centre until it flies off, about 2s after Inception's
-    // cast.
-    public const float HeartFlies = 48.0f;
-    private const float HeartSucceeds = 51.2f;
+    // The party beats on the True Heart until it flies off, as Inception's cast ends.
+    public const float HeartFlies = 47.6f;
+    private const float HeartSucceeds = 51.21f;
+    private const float HeartGone = 52.33f;
     private const float AlexanderReturns = 51.6f;
     public const float Resolve = 55.2f;
     public const float Sacrament = 55.5f;
@@ -66,15 +67,20 @@ public sealed class TeaP3InceptionScenario : IScenario
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
 
-    // The spheres reach their players and blow about 15-16s after they appear.
-    // UNVERIFIED: how close a sphere comes before it blows up, and how long its puddle lasts.
-    private const float SphereSpeed = 2.3f;
-    private const float SphereBlowsWithin = 3f;
+    // A sphere waits where it appears, then drifts at its player; its tether goes 6.8s in, and it
+    // shrinks four times after (ModelScale rows 16-19: 0.85, 0.7, 0.55, 0.4 of full size). It blows
+    // up on reaching its player, and its puddle lasts 18.8s.
+    private const float SphereSetsOff = 5.8f;
+    private const float SphereSpeed = 3.5f;
+    private const float SphereTetherGoes = 6.8f;
+    private static readonly (float At, uint Scale)[] SphereShrinks = [(7.84f, 16), (9.87f, 17), (11.89f, 18), (13.86f, 19)];
+    // UNVERIFIED: how close a sphere comes before it blows up.
+    private const float SphereBlowsWithin = 1f;
     private const float SpheresBlowBy = 31f;
-    private const float PuddleSeconds = 10f;
-    // It reaches the edge about 3.2s after it sets off.
-    private const float HeartFlightSpeed = 7f;
-    private const float HeartExitRadius = 21f;
+    private const float PuddleSeconds = 18.8f;
+    private const uint PuddleArg2Base = 0x54;
+    private const float HeartFlightSpeed = 10f;
+    private const float HeartExitRadius = 21.5f;
     private const float RestrainingOrderReach = 30f;
     private const float JumpLands = 0.93f;
 
@@ -90,6 +96,7 @@ public sealed class TeaP3InceptionScenario : IScenario
     // Each live sphere and the player it drifts toward; a sphere leaves once it blows up.
     private readonly Dictionary<SimEnemy, SimCharacter> spheres = new();
     private readonly List<SimEnemy> crystals = [];
+    private uint puddles;
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -98,6 +105,7 @@ public sealed class TeaP3InceptionScenario : IScenario
         state = new TeaP3InceptionState(world.Rng, settingsWindow.Overrides);
         spheres.Clear();
         crystals.Clear();
+        puddles = 0;
         DiagnosticLog.Info($"[TeaP3Inception] Roll: Alexander Prime {(state.AlexanderNorth ? "north" : "south")}, spheres on {string.Join(" ", state.Tethered)}, "
                            + $"heart flies {state.HeartHeading}, debuffs {string.Join(" ", state.Debuffs.Select(d => $"{d.Key}={d.Value}"))}.");
 
@@ -121,6 +129,7 @@ public sealed class TeaP3InceptionScenario : IScenario
         world.Events.Add(HeartSetsOff, HeartSetsOffForTheCentre);
         world.Events.Add(Shatter, () => ShatterPair(nearer: true));
         world.Events.Add(SecondShatter, () => ShatterPair(nearer: false));
+        world.Events.Add(HeartAwakens, () => trueHeart?.AddStatus(StatusId.EnigmaCodexHeart, 30f));
         world.Events.Add(Flarethrowers[0], FlarethrowersOnNearest);
         world.Events.Add(Debuffs, Convict);
         world.Events.Add(InceptionCast, () => alexanderPrime?.Cast(ActionId.Inception));
@@ -152,10 +161,14 @@ public sealed class TeaP3InceptionScenario : IScenario
             sphere.StopMoving();
             sphere.Cast(TeaActions.Aetheroplasm, sphere.Position);
             var at = sphere.Position;
+            var n = puddles++;
             world.Events.Add(0.4f, () => world.SpawnEventObject(new EventObjectSpawnConfig
             {
                 EObjId = EObjId.PlasmaspherePuddle,
                 Placement = new Placement(new Vector3(at.X, 0f, at.Z), 0f),
+                EventId = EObjId.DirectorEventId,
+                TargetableStatus = 5,
+                Arg2 = (PuddleArg2Base + n) << 16 | 3,
                 Lifetime = PuddleSeconds,
             }));
             world.Events.Add(1.0f, sphere.Despawn);
@@ -210,10 +223,17 @@ public sealed class TeaP3InceptionScenario : IScenario
             spheres[sphere] = member;
             world.Events.Add(0.3f, () =>
             {
-                if (!sphere.IsActive) return;
-                world.Tether(sphere, member, TetherId.Plasmasphere);
-                sphere.SetTarget(member, follow: true, speed: SphereSpeed);
+                if (sphere.IsActive) world.Tether(sphere, member, TetherId.Plasmasphere, SphereTetherGoes - 0.3f);
             });
+            world.Events.Add(SphereSetsOff, () =>
+            {
+                if (spheres.ContainsKey(sphere)) sphere.SetTarget(member, follow: true, speed: SphereSpeed);
+            });
+            foreach (var (shrinkAt, scale) in SphereShrinks)
+                world.Events.Add(shrinkAt, () =>
+                {
+                    if (spheres.ContainsKey(sphere)) sphere.ActorControl.Activate(scale);
+                });
         }
     }
 
@@ -242,7 +262,7 @@ public sealed class TeaP3InceptionScenario : IScenario
     private void HeartSetsOffForTheCentre() =>
         trueHeart?.MoveTo(-OnPrimeSide(HeartStopRadius), HeartSpeed);
 
-    // The two crystals nearer the True Heart's start, then the other two; the last turns it golden.
+    // The two crystals nearer the True Heart's start, then the other two.
     private void ShatterPair(bool nearer)
     {
         var start = -OnPrimeSide(HeartStartRadius);
@@ -254,7 +274,6 @@ public sealed class TeaP3InceptionScenario : IScenario
             crystal.Cast(TeaActions.Tetrashatter, crystal.Position);
             world.Events.Add(1.0f, crystal.Despawn);
         }
-        if (!nearer) trueHeart?.AddStatus(StatusId.EnigmaCodexHeart, 30f);
     }
 
     private void FlarethrowersOnNearest() =>
@@ -295,7 +314,7 @@ public sealed class TeaP3InceptionScenario : IScenario
     {
         if (trueHeart is not { } heart) return;
         heart.MoveTo(HeartExit, HeartFlightSpeed);
-        world.Events.Add(AlexanderReturns - HeartFlies + 0.2f, heart.Despawn);
+        world.Events.Add(HeartGone - HeartFlies, heart.Despawn);
     }
 
     private void AlexanderPrimeAtHeart()

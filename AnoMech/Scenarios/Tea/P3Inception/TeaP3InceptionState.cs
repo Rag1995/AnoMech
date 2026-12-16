@@ -35,7 +35,7 @@ public sealed class TeaP3InceptionState
     // UNVERIFIED: Shared Sentence and both Aggravated Assaults on DPS, the Restraining Orders on a tank and
     // the fourth DPS, as the strats' groups assume.
     public IReadOnlyDictionary<PartyRole, InceptionDebuff> Debuffs { get; }
-    // UNVERIFIED: one of eight compass headings.
+    // UNVERIFIED: one of eight compass headings, 22.5° off the cardinals and intercardinals.
     public float HeartHeading { get; }
 
     // -1 when Alexander Prime is north (scenario-local z grows south).
@@ -46,16 +46,14 @@ public sealed class TeaP3InceptionState
     public IReadOnlyList<PartyRole> Holders(InceptionDebuff debuff) => PerRole.All.Where(r => DebuffOf(r) == debuff).ToList();
 
     // Outside the arena's edge, two on Brute Justice's side toward Alexander Prime and two on Cruise
-    // Chaser's toward Shanoa. UNVERIFIED: how far out.
-    public const float SphereSpawnRadius = 22f;
-
-    public Vector2 SphereSpawn(int sphere) => Vector2.Normalize(sphere switch
+    // Chaser's toward Shanoa.
+    public Vector2 SphereSpawn(int sphere) => sphere switch
     {
-        0 => new Vector2(-18.1f, 7f * PrimeSide),
-        1 => new Vector2(-19.3f, 2f * PrimeSide),
-        2 => new Vector2(18.8f, -5f * PrimeSide),
-        _ => new Vector2(17.3f, -9f * PrimeSide),
-    }) * SphereSpawnRadius;
+        0 => new Vector2(-19.10f, 10.08f * PrimeSide),
+        1 => new Vector2(-20.63f, 6.38f * PrimeSide),
+        2 => new Vector2(20.63f, -6.38f * PrimeSide),
+        _ => new Vector2(19.10f, -10.08f * PrimeSide),
+    };
 
     public TeaP3InceptionState(Rng rng, TeaP3InceptionStateOverrides overrides)
     {
@@ -63,7 +61,7 @@ public sealed class TeaP3InceptionState
         var order = rng.Shuffle(PerRole.All).ToList();
         Tethered = order.Take(4).ToList();
         CrystalDroppers = PerRole.All.Where(r => !Tethered.Contains(r)).ToList();
-        HeartHeading = overrides.HeartHeading ?? 45f * rng.Next(8);
+        HeartHeading = overrides.HeartHeading ?? 22.5f + 45f * rng.Next(8);
 
         var dps = rng.Shuffle(PerRole.All.Where(r => (int)r >= 4)).ToList();
         Debuffs = new Dictionary<PartyRole, InceptionDebuff>

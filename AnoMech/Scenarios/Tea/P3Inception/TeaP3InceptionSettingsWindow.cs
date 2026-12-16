@@ -7,7 +7,7 @@ public sealed class TeaP3InceptionSettingsWindow
     public TeaP3InceptionStateOverrides Overrides { get; } = new();
 
     private static readonly string[] SideLabels = ["Random", "Alexander Prime north", "Alexander Prime south"];
-    private static readonly string[] HeartLabels = ["Random", "N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    private static readonly string[] HeartLabels = ["Random", "NNE", "ENE", "ESE", "SSE", "SSW", "WSW", "WNW", "NNW"];
 
     public void Draw()
     {
@@ -25,10 +25,10 @@ public sealed class TeaP3InceptionSettingsWindow
             Overrides.AlexanderNorth = side == 0 ? null : side == 1;
 
         SettingsGrid.Row("True Heart flies:");
-        var heart = Overrides.HeartHeading is { } heading ? (int)(heading / 45f) + 1 : 0;
+        var heart = Overrides.HeartHeading is { } heading ? (int)((heading - 22.5f) / 45f) + 1 : 0;
         SettingsGrid.ItemWidth(200);
         if (ImGui.Combo("##teap3inceptionheart", ref heart, HeartLabels, HeartLabels.Length))
-            Overrides.HeartHeading = heart == 0 ? null : 45f * (heart - 1);
+            Overrides.HeartHeading = heart == 0 ? null : 22.5f + 45f * (heart - 1);
         SettingsGrid.End();
     }
 }
