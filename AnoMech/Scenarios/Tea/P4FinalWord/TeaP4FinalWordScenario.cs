@@ -44,6 +44,7 @@ public sealed class TeaP4FinalWordScenario : IScenario
     // UNVERIFIED: how close a light follower may march to the light beacon.
     private const float ContactReach = 1f;
     private const float EscapeReach = 5f;
+    private const float ArenaInside = 19.5f;
     private const float StackIconLead = 0.1f;
 
     private readonly TeaP4FinalWordSettingsWindow settingsWindow = new();
@@ -51,12 +52,18 @@ public sealed class TeaP4FinalWordScenario : IScenario
     private SimParty party = null!;
     private TeaP4FinalWordState state = null!;
     private SimEnemy? perfectAlexander;
+    // Each follower's march walks it to an invisible helper of its own.
+    private readonly Dictionary<SimCharacter, SimEnemy> marchTo = new();
+    // Light followers that will walk into the light beacon.
+    private readonly List<SimCharacter> doomed = [];
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
         party = world.Party;
         state = new TeaP4FinalWordState(world.Rng, party, settingsWindow.Overrides);
+        marchTo.Clear();
+        doomed.Clear();
         DiagnosticLog.Info($"[TeaP4FinalWord] Roll: {(state.FirstMotion ? "motion" : "stillness")} first, {(state.StackFirst ? "stack" : "spread")} first, "
                            + $"stacks on {string.Join(" ", state.StackTargets)}, debuffs {string.Join(" ", PerRole.All.Select(r => $"{r}={state.DebuffOf(r)}"))}.");
 
@@ -71,7 +78,7 @@ public sealed class TeaP4FinalWordScenario : IScenario
         world.Events.Add(Ordained, Ordain);
         world.Events.Add(ForcedMarch, March);
         world.Events.Add(SecondOrdained - OrdainedCast, () => OrdainedCastStarts(!state.FirstMotion));
-        world.Events.Add(ForcedMarch + ForcedMarchSeconds, CheckContact);
+        world.Events.Add(ForcedMarch + ForcedMarchSeconds, EndMarch);
         world.Events.Add(SecondOrdained, () => OrdainedResolves(!state.FirstMotion));
         for (var k = 0; k < OpticalSights.Length; k++)
         {
@@ -112,16 +119,23 @@ public sealed class TeaP4FinalWordScenario : IScenario
         foreach (var member in Living(FinalWordDebuff.LightFollower)) member.AddStatus(StatusId.ContactProhibitionOrdained, marchIn);
         foreach (var member in Living(FinalWordDebuff.DarkBeacon)) member.AddStatus(StatusId.EscapeDetectionOrdained, marchIn + ForcedMarchSeconds);
         foreach (var member in Living(FinalWordDebuff.DarkFollower)) member.AddStatus(StatusId.EscapeProhibitionOrdained, marchIn);
+        foreach (var follower in Living(FinalWordDebuff.LightFollower).Concat(Living(FinalWordDebuff.DarkFollower)))
+            if (world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.Helper, Level: 1, Targetable: false,
+                    EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
+                    Placement: new Placement(Vector3.Zero, 0f))) is { } helper)
+                marchTo[follower] = helper;
     }
 
-    // A dark follower too far from the dark beacon dies instead of marching.
+    // The followers walk, out of the players' hands, toward the light beacon or away from the dark one.
+    // A dark follower too far from the dark beacon dies instead of marching; a light follower that would
+    // reach the light beacon dies as the march ends.
     private void March()
     {
         if (Living(FinalWordDebuff.LightBeacon).FirstOrDefault() is { } light)
             foreach (var follower in Living(FinalWordDebuff.LightFollower))
             {
-                var way = light.Position - follower.Position;
-                follower.Push(MathF.Atan2(way.X, way.Z), ForcedMarchDistance, ForcedMarchSeconds);
+                if (Vector2.Distance(Flat(follower.Position), Flat(light.Position)) < ForcedMarchDistance + ContactReach) doomed.Add(follower);
+                MarchToward(follower, Flat(light.Position) - Flat(follower.Position));
             }
         if (Living(FinalWordDebuff.DarkBeacon).FirstOrDefault() is { } dark)
             foreach (var follower in Living(FinalWordDebuff.DarkFollower))
@@ -129,16 +143,30 @@ public sealed class TeaP4FinalWordScenario : IScenario
                 var distance = Vector2.Distance(Flat(follower.Position), Flat(dark.Position));
                 DiagnosticLog.Info($"[TeaP4FinalWord] Forced march: dark follower {distance:F1}y from the dark beacon.");
                 if (distance > EscapeReach) perfectAlexander?.CastFromHelper(TeaActions.DivineRetribution, follower);
-                else follower.Push(dark.Position, ForcedMarchDistance, ForcedMarchSeconds);
+                else MarchToward(follower, Flat(follower.Position) - Flat(dark.Position));
             }
     }
 
-    private void CheckContact()
+    private void MarchToward(SimCharacter follower, Vector2 way)
     {
-        if (Living(FinalWordDebuff.LightBeacon).FirstOrDefault() is not { } light) return;
-        foreach (var follower in Living(FinalWordDebuff.LightFollower))
-            if (Vector2.Distance(Flat(follower.Position), Flat(light.Position)) < ContactReach)
-                perfectAlexander?.CastFromHelper(TeaActions.DivineRetribution, follower);
+        if (!marchTo.TryGetValue(follower, out var helper) || way.LengthSquared() < 0.01f) return;
+        var to = Flat(follower.Position) + Vector2.Normalize(way) * ForcedMarchDistance;
+        if (to.Length() > ArenaInside) to *= ArenaInside / to.Length();
+        helper.SetPosition(new Placement(new Vector3(to.X, 0f, to.Y), 0f));
+        follower.ForceFollow(helper, ForcedMarchDistance / ForcedMarchSeconds);
+    }
+
+    private void EndMarch()
+    {
+        foreach (var (follower, helper) in marchTo)
+        {
+            follower.ForceFollow(null);
+            helper.Despawn();
+        }
+        marchTo.Clear();
+        foreach (var follower in doomed.Where(f => f.IsAlive()))
+            perfectAlexander?.CastFromHelper(TeaActions.DivineRetribution, follower);
+        doomed.Clear();
     }
 
     private void OrdainedCastStarts(bool motion) =>
