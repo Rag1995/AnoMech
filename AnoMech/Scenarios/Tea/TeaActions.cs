@@ -334,13 +334,13 @@ public static class TeaActions
         DeathExplanation = "caught in two Aetheroplasms",
     };
 
-    // UNVERIFIED: lethal within 10y of the crystal, falling off past it.
+    // A crystal the True Heart shatters: a light raidwide. The lethal one, Tetrashatter's 5.5s cast
+    // (18525), comes only when the mechanic fails.
     public static readonly EnemyAction Tetrashatter = new(ActionId.Tetrashatter)
     {
         Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
-        Effects = [Damage(split: Distribution.Falloff(10f))],
+        Effects = [Damage()],
         Timing = new() { ImpactDelay = 0.6f },
-        DeathExplanation = "too close to a shattering Judgment Crystal",
     };
 
     public static readonly EnemyAction SacramentInception = new(ActionId.SacramentInception)

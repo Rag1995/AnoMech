@@ -14,9 +14,12 @@ namespace AnoMech.Scenarios.Tea.P3Inception;
 
 // Alexander Prime's Inception Formation, through Brute Justice's Super Jump. Time 0 is Inception
 // Formation's cast. Alexander Prime takes the north or south edge and Shanoa the opposite one, Brute
-// Justice the west edge and Cruise Chaser the east. Four plasmaspheres tether four players and drift
-// toward them until they blow up (6y); the other four drop Judgment Crystals (5y). The True Heart flies
-// from Shanoa through the crystals, which shatter with a blast that falls off with distance. Brute
+// Justice the west edge and Cruise Chaser the east. Four plasmaspheres appear past the edge, tethered
+// to four players, and drift toward them, shrinking as they go, until they blow up (6y) and leave a
+// green puddle; the other four drop Judgment Crystals (5y). The True Heart appears past Shanoa and
+// sets off straight for the centre, toward Alexander Prime; the crystals it meets shatter in pairs,
+// nearer pair first, each with a light raidwide, and it turns golden and stops short of the centre,
+// where the party beats on it. Brute
 // Justice's three Flarethrowers go to his three nearest. Then the Inception debuffs land (a Shared
 // Sentence, two Aggravated Assaults, a Restraining Order pair), the True Heart flies off to the edge
 // and Alexander Prime appears where it left to strike his Sacrament's cross. Last, from the centre,
@@ -32,16 +35,24 @@ public sealed class TeaP3InceptionScenario : IScenario
     private const float CrystalCast = 15.5f;
     public const float CrystalMarkers = 19.2f;
     public const float CrystalsDrop = 24.3f;
-    // UNVERIFIED: when the True Heart sets off. The crystals shatter about 5.3s after they drop.
-    private const float HeartSetsOff = 25.0f;
-    public const float Shatter = 29.6f;
+    // The True Heart waits at the edge past Shanoa, then walks in and stops 9.4y short of the centre;
+    // the nearer two crystals shatter at 30.0s, the other two at 30.9s.
+    private const float HeartAppears = 25.3f;
+    private const float HeartSetsOff = 29.8f;
+    // UNVERIFIED: its speed.
+    private const float HeartSpeed = 5.5f;
+    private const float HeartStartRadius = 21f;
+    public const float HeartStopRadius = 9.4f;
+    public const float Shatter = 30.0f;
+    private const float SecondShatter = 30.94f;
     public static readonly float[] Flarethrowers = [35.6f, 37.8f, 39.9f];
     public const float Debuffs = 41.9f;
     private const float InceptionCast = 42.1f;
     // The party beats on the True Heart in the centre until it flies off, about 2s after Inception's
     // cast.
-    public const float HeartFlies = 49.3f;
-    private const float AlexanderReturns = 51.0f;
+    public const float HeartFlies = 48.0f;
+    private const float HeartSucceeds = 51.2f;
+    private const float AlexanderReturns = 51.6f;
     public const float Resolve = 55.2f;
     public const float Sacrament = 55.5f;
     public const float ChaserToCentre = 57.0f;
@@ -56,13 +67,16 @@ public sealed class TeaP3InceptionScenario : IScenario
     public object SettingsOverrides => settingsWindow.Overrides;
 
     // The spheres reach their players and blow about 15-16s after they appear.
-    // UNVERIFIED: how fast the True Heart moves, and how close a sphere comes before it blows up.
-    private const float SphereSpeed = 2.1f;
+    // UNVERIFIED: how close a sphere comes before it blows up, how often it shrinks, how long its
+    // puddle lasts and how close the True Heart comes to a crystal to shatter it.
+    private const float SphereSpeed = 2.3f;
     private const float SphereBlowsWithin = 3f;
     private const float SpheresBlowBy = 31f;
-    private const float HeartSpeed = 8f;
-    private const float HeartFlightSpeed = 12f;
-    private const float HeartExitRadius = 21.5f;
+    private const float SphereShrinksEvery = 3f;
+    private const float PuddleSeconds = 10f;
+    // It reaches the edge about 3.2s after it sets off.
+    private const float HeartFlightSpeed = 7f;
+    private const float HeartExitRadius = 21f;
     private const float RestrainingOrderReach = 30f;
     private const float JumpLands = 0.93f;
 
@@ -105,12 +119,15 @@ public sealed class TeaP3InceptionScenario : IScenario
         });
         world.Events.Add(CrystalsDrop, DropCrystals);
         world.Events.Add(CrystalsDrop + 0.3f, () => shanoa?.Cast(ActionId.UndyingAffection));
-        world.Events.Add(HeartSetsOff, HeartThroughCrystals);
-        world.Events.Add(Shatter, ShatterCrystals);
+        world.Events.Add(HeartAppears, SpawnTrueHeart);
+        world.Events.Add(HeartSetsOff, HeartSetsOffForTheCentre);
+        world.Events.Add(Shatter, () => ShatterPair(nearer: true));
+        world.Events.Add(SecondShatter, () => ShatterPair(nearer: false));
         world.Events.Add(Flarethrowers[0], FlarethrowersOnNearest);
         world.Events.Add(Debuffs, Convict);
         world.Events.Add(InceptionCast, () => alexanderPrime?.Cast(ActionId.Inception));
         world.Events.Add(HeartFlies, HeartFliesOff);
+        world.Events.Add(HeartSucceeds, () => trueHeart?.Cast(ActionId.TrueHeartSuccess));
         world.Events.Add(AlexanderReturns, AlexanderPrimeAtHeart);
         world.Events.Add(Resolve, Judge);
         world.Events.Add(Sacrament, () => alexanderPrime?.Cast(TeaActions.SacramentInception));
@@ -136,6 +153,13 @@ public sealed class TeaP3InceptionScenario : IScenario
             sphere.SetTarget(null);
             sphere.StopMoving();
             sphere.Cast(TeaActions.Aetheroplasm, sphere.Position);
+            var at = sphere.Position;
+            world.Events.Add(0.4f, () => world.SpawnEventObject(new EventObjectSpawnConfig
+            {
+                EObjId = EObjId.PlasmaspherePuddle,
+                Placement = new Placement(new Vector3(at.X, 0f, at.Z), 0f),
+                Lifetime = PuddleSeconds,
+            }));
             world.Events.Add(1.0f, sphere.Despawn);
         }
     }
@@ -192,6 +216,14 @@ public sealed class TeaP3InceptionScenario : IScenario
                 world.Tether(sphere, member, TetherId.Plasmasphere);
                 sphere.SetTarget(member, follow: true, speed: SphereSpeed);
             });
+            for (var k = 0; k < BNpcStateId.PlasmasphereShrinks.Length; k++)
+            {
+                var shrink = BNpcStateId.PlasmasphereShrinks[k];
+                world.Events.Add(SphereShrinksEvery * (k + 1), () =>
+                {
+                    if (spheres.ContainsKey(sphere)) sphere.ActorControl.Transform(shrink);
+                });
+            }
         }
     }
 
@@ -211,43 +243,28 @@ public sealed class TeaP3InceptionScenario : IScenario
         }
     }
 
-    // From Shanoa through each crystal, nearest first; it turns golden once it has struck all four.
-    private void HeartThroughCrystals()
-    {
-        if (shanoa is null) return;
+    private void SpawnTrueHeart() =>
         trueHeart = world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.TrueHeart, Level: Level, Targetable: false, EnemyList: EnemyListMode.Never,
-            Visibility: SpawnVisibility.Visible, Placement: shanoa.Placement()));
-        if (trueHeart is not { } heart) return;
-        var from = heart.Position;
-        var at = 0f;
-        var remaining = crystals.ToList();
-        while (remaining.Count > 0)
-        {
-            var next = remaining.OrderBy(c => Vector3.Distance(c.Position, from)).First();
-            remaining.Remove(next);
-            at += Vector3.Distance(next.Position, from) / HeartSpeed;
-            var to = next.Position;
-            world.Events.Add(at, () => heart.MoveTo(to, HeartSpeed));
-            from = to;
-        }
-        world.Events.Add(Shatter - HeartSetsOff + 0.2f, () =>
-        {
-            heart.AddStatus(StatusId.EnigmaCodexHeart, 30f);
-            heart.MoveTo(Vector3.Zero, HeartSpeed);
-        });
-    }
+            Visibility: SpawnVisibility.Visible, Placement: new Placement(-OnPrimeSide(HeartStartRadius), 0f).Face(Vector3.Zero)));
 
-    private void ShatterCrystals()
+    // Straight for the centre, the way to Alexander Prime, across the crystals.
+    private void HeartSetsOffForTheCentre() =>
+        trueHeart?.MoveTo(-OnPrimeSide(HeartStopRadius), HeartSpeed);
+
+    // The two crystals nearer the True Heart's start, then the other two; the last turns it golden.
+    private void ShatterPair(bool nearer)
     {
-        foreach (var crystal in crystals)
-            crystal.Cast(TeaActions.Tetrashatter, crystal.Position);
-        var shattered = crystals.ToList();
-        crystals.Clear();
-        world.Events.Add(1.0f, () =>
+        var start = -OnPrimeSide(HeartStartRadius);
+        var ordered = crystals.OrderBy(c => Vector3.Distance(c.Position, start)).ToList();
+        var pair = nearer ? ordered.Take(2).ToList() : ordered;
+        foreach (var crystal in pair)
         {
-            foreach (var crystal in shattered) crystal.Despawn();
-        });
+            crystals.Remove(crystal);
+            crystal.Cast(TeaActions.Tetrashatter, crystal.Position);
+            world.Events.Add(1.0f, crystal.Despawn);
+        }
+        if (!nearer) trueHeart?.AddStatus(StatusId.EnigmaCodexHeart, 30f);
     }
 
     private void FlarethrowersOnNearest() =>
@@ -288,7 +305,7 @@ public sealed class TeaP3InceptionScenario : IScenario
     {
         if (trueHeart is not { } heart) return;
         heart.MoveTo(HeartExit, HeartFlightSpeed);
-        world.Events.Add(AlexanderReturns - HeartFlies - 0.4f, heart.Despawn);
+        world.Events.Add(AlexanderReturns - HeartFlies + 0.2f, heart.Despawn);
     }
 
     private void AlexanderPrimeAtHeart()
