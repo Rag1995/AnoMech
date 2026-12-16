@@ -32,9 +32,9 @@ public sealed class TeaP3InceptionScenario : IScenario
     private const float CrystalCast = 15.5f;
     public const float CrystalMarkers = 19.2f;
     public const float CrystalsDrop = 24.3f;
-    // UNVERIFIED: when the True Heart sets off. The crystals shatter about 4s after they drop.
+    // UNVERIFIED: when the True Heart sets off. The crystals shatter about 5.3s after they drop.
     private const float HeartSetsOff = 25.0f;
-    public const float Shatter = 28.6f;
+    public const float Shatter = 29.6f;
     public static readonly float[] Flarethrowers = [35.6f, 37.8f, 39.9f];
     public const float Debuffs = 41.9f;
     private const float InceptionCast = 42.1f;
@@ -55,11 +55,11 @@ public sealed class TeaP3InceptionScenario : IScenario
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
 
-    // The spheres reach their players and blow about 15s after they appear.
+    // The spheres reach their players and blow about 15-16s after they appear.
     // UNVERIFIED: how fast the True Heart moves, and how close a sphere comes before it blows up.
-    private const float SphereSpeed = 2.3f;
+    private const float SphereSpeed = 2.1f;
     private const float SphereBlowsWithin = 3f;
-    private const float SpheresBlowBy = 30f;
+    private const float SpheresBlowBy = 31f;
     private const float HeartSpeed = 8f;
     private const float HeartFlightSpeed = 12f;
     private const float HeartExitRadius = 21.5f;
