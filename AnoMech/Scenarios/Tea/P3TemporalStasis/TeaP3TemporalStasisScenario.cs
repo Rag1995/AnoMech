@@ -25,8 +25,8 @@ public sealed class TeaP3TemporalStasisScenario : IScenario
     private const float Debuffs = 0.8f;
     public const float StasisCastEnds = 8.0f;
     public const float TimeStops = 9.2f;
-    // UNVERIFIED: how long time stays stopped.
-    private const float StoppedFor = 7.0f;
+    // Time stays stopped about 9.8s.
+    private const float StoppedFor = 9.8f;
     private const float Surety = 11.1f;
     private static readonly float[] AlphaSwords = [13.1f, 14.1f, 15.2f];
     private static readonly float[] Flarethrowers = [13.2f, 15.4f];
