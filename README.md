@@ -28,6 +28,8 @@
 - 絕境亞歷山大討滅戰
   - 場標：JP · Mana（在主視窗「Waymarks」下拉選單選擇）
   - Limit Cut（サイコロ）：1211（Mana DC 常用打法，東西起跑時東側優先）
+  - P3 時間停止（Temporal Stasis）：新場景＋JP · Lily Doll（脳死法：無印左側ロボ／綠線右側ロボ，TH 上 DPS 下；青線 TH 西 DPS 東；雷去正義號側外周）
+  - P3 時空潛航（Inception Formation）：新場景＋JP · Lily Doll（ラピス 1→①～4→④ 交叉；結晶在真心側；火焰 MT 中央 ST 真心側；真心方向為北 T＋集団罰西、其他東；チェイサー 青DPS北 H1西 H2南 ST＋DPS 在 B、MT 東外周）
   - P4 確定判決（The Final Word）：新場景＋JP · Lily Doll（大光→4、大暗→2、其餘 6 人→2 左側；頭割 TH 北／DPS 南；真人的動／停會判定）
   - P4 未來觀測α（Fate Calibration α）：新場景＋JP · Lily Doll（名誉罰去安全亞歷山大側，集団罰＋無罰左、加重罰右；真人的動／停會判定）
   - P4 未來觀測β（Fate Calibration β）：新場景＋JP · Lily Doll（大光 1 西側、小光 2 左上、大暗 2、小暗依線 2 左上／左／左下；頭割黃北／紫南）
