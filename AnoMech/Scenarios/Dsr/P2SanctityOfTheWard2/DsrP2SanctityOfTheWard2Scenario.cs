@@ -48,6 +48,7 @@ public sealed class DsrP2SanctityOfTheWard2Scenario : IScenario
     // UNVERIFIED: the reach, taken as 6y.
     private const float VoidzoneReach = 6f;
     private const float VoidzoneStatusSeconds = 60f;
+    private const float PreySeconds = 23f;
 
     private SimWorld world = null!;
     private DsrP2SanctityOfTheWard2State state = null!;
@@ -153,8 +154,11 @@ public sealed class DsrP2SanctityOfTheWard2Scenario : IScenario
 
     private void MarkPrey()
     {
-        foreach (var role in state.Prey)
-            world.Party.Get(role)?.AttachLockonVfx(LockonId.Prey);
+        foreach (var member in state.Prey.Select(role => world.Party.Get(role)).OfType<SimCharacter>())
+        {
+            member.AttachLockonVfx(LockonId.Prey);
+            member.AddStatus(StatusId.Prey, PreySeconds);
+        }
     }
 
     private void EarlyTowers()
