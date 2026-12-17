@@ -75,7 +75,7 @@ public sealed class TeaP3InceptionScenario : IScenario
     private const float SphereTetherGoes = 6.8f;
     private static readonly (float At, uint Scale)[] SphereShrinks = [(7.84f, 16), (9.87f, 17), (11.89f, 18), (13.86f, 19)];
     // UNVERIFIED: how close a sphere comes before it blows up.
-    private const float SphereBlowsWithin = 1f;
+    private const float SphereBlowsWithin = 3f;
     private const float SpheresBlowBy = 31f;
     private const float PuddleSeconds = 18.8f;
     private const uint PuddleArg2Base = 0x54;

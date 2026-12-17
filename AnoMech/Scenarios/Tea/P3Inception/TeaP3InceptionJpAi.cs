@@ -26,8 +26,7 @@ public sealed class TeaP3InceptionJpAi : IScenarioAi<TeaP3InceptionState>
 
         ai.Move(0.3f, () => AiMove.All(PrimeSide(0f, GatherOut)));
         ai.Move(TeaP3InceptionScenario.Spheres + 0.3f, () => Tethered(), Exact);
-        ai.Move(TeaP3InceptionScenario.CrystalMarkers + 0.2f, () => Crystals(), Exact,
-            arrivalTime: TeaP3InceptionScenario.CrystalsDrop - 0.4f);
+        ai.Move(TeaP3InceptionScenario.CrystalMarkers + 0.2f, () => Crystals(), Exact);
         ai.Move(TeaP3InceptionScenario.CrystalsDrop + 0.4f, () => Droppers(PrimeSide(0f, GatherOut)), Exact,
             arrivalTime: TeaP3InceptionScenario.Shatter - 0.4f);
         ai.Move(TeaP3InceptionScenario.Shatter + 0.5f, Flarethrowers, Exact,
