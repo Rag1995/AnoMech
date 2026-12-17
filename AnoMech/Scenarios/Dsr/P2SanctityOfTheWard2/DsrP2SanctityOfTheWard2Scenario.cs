@@ -44,12 +44,16 @@ public sealed class DsrP2SanctityOfTheWard2Scenario : IScenario
     private const float StakeRadius = 12f;
     private const float VoidzonesSpentAt = 28.33f;
     private const float SpentVoidzoneFadeOut = 3.2f;
+    // Stepping into fire gives Burns, into ice Frostbite: 60s damage over time each, not stacking.
+    // UNVERIFIED: the reach, taken as 6y.
+    private const float VoidzoneReach = 6f;
+    private const float VoidzoneStatusSeconds = 60f;
 
     private SimWorld world = null!;
     private DsrP2SanctityOfTheWard2State state = null!;
     private SimEnemy? charibert, hermenost, haumeric, noudenet, grinnaux;
     private readonly List<SimEnemy> comets = new();
-    private readonly List<SimEventObject> voidzones = new();
+    private readonly List<(SimEventObject Zone, ushort StatusId)> voidzones = new();
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -93,6 +97,8 @@ public sealed class DsrP2SanctityOfTheWard2Scenario : IScenario
     }
 
     public void RunInstanceEvents(SimWorld instanceWorld) { }
+
+    public void Tick(float delta, float elapsed) => AfflictWhoeverStandsInAVoidzone();
 
     public void OnActionResolved(ActionResolved resolved)
     {
@@ -188,16 +194,15 @@ public sealed class DsrP2SanctityOfTheWard2Scenario : IScenario
     private void LeaveFireWhereStakesLanded()
     {
         foreach (var point in Direction.Intercardinal)
-            SpawnVoidzone(EObjId.HeavensStakeFire, point.Apply(new Vector3(0f, 0f, -StakeRadius)));
+            SpawnVoidzone(EObjId.HeavensStakeFire, StatusId.Burns, point.Apply(new Vector3(0f, 0f, -StakeRadius)));
     }
 
     private void LeaveIce(IEnumerable<Vector3> spots)
     {
-        foreach (var spot in spots) SpawnVoidzone(EObjId.HiemalStormIce, spot);
+        foreach (var spot in spots) SpawnVoidzone(EObjId.HiemalStormIce, StatusId.Frostbite, spot);
     }
 
-    // UNVERIFIED what standing in either does; drawn only.
-    private void SpawnVoidzone(uint eobjId, Vector3 spot)
+    private void SpawnVoidzone(uint eobjId, ushort statusId, Vector3 spot)
     {
         if (world.SpawnEventObject(new EventObjectSpawnConfig
             {
@@ -207,12 +212,20 @@ public sealed class DsrP2SanctityOfTheWard2Scenario : IScenario
                 TargetableStatus = 5,
                 Arg2 = (0x50u + (uint)voidzones.Count) << 16 | 3,
             }) is { } voidzone)
-            voidzones.Add(voidzone);
+            voidzones.Add((voidzone, statusId));
+    }
+
+    private void AfflictWhoeverStandsInAVoidzone()
+    {
+        foreach (var (zone, statusId) in voidzones)
+            foreach (var member in Alive())
+                if (!member.HasStatus(statusId) && Vector3.Distance(member.Position with { Y = 0f }, zone.Position with { Y = 0f }) <= VoidzoneReach)
+                    member.AddStatus(statusId, VoidzoneStatusSeconds);
     }
 
     private void SpendVoidzones()
     {
-        foreach (var voidzone in voidzones)
+        foreach (var (voidzone, _) in voidzones)
         {
             voidzone.DirectorEObjMod(7);
             world.Events.Add(SpentVoidzoneFadeOut, voidzone.Despawn);
