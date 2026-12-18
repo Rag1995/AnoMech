@@ -9,6 +9,10 @@ namespace AnoMech.Scenarios.Ucob;
 public sealed class UcobZone : IZone
 {
     public static readonly UcobZone Instance = new();
+    // Bahamut Prime's trios on the zone's own floor; weather 30 and track 238 as the replays switch to
+    // them when he arrives.
+    public static readonly Phase P3 = new(Instance, "P3", 30, 238,
+        init: world => world.EnforceArenaBoundary(new CircleArena(UcobConstants.Geometry.P3ArenaRadius)));
     public static readonly Phase P5 = new(Instance, "P5", 32, 499,
         init: world =>
         {

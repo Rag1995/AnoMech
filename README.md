@@ -27,6 +27,8 @@
   - P3 尼德霍格（Dive from Grace／4 塔）：JP · Lily Doll（↓D B↑ 固定，4 塔近戰調整，日服野良）
   - P5 死刻（Death of the Heavens）：JP · Lily Doll（こまぞう式改，日服野良）
   - P6 邪念之炎（Wroth Flames）：JP · Lily Doll（優先順序排列，日服野良）
+- 巴哈姆特絕境戰
+  - P3 天地三重奏（Heavensfall Trio）：新場景＋JP · Lily Doll（新みんとっと：ネール足元塔から時計回り ①H1 ②H3 ③D1 ④D2、反時計回り ⑴H2 ⑵MT ⑶ST ⑷D3；H3 由第二位近戰擔任）
 - 絕境亞歷山大討滅戰
   - 場標：JP · Mana（在主視窗「Waymarks」下拉選單選擇）
   - Limit Cut（サイコロ）：1211（Mana DC 常用打法，東西起跑時東側優先）
