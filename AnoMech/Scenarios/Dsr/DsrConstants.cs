@@ -291,6 +291,7 @@ public static class DsrConstants
         public const ushort Thunderstruck = 2833;
         public const ushort Burns = 2945;
         public const ushort Frostbite = 2946;
+        public const ushort Prey = 562;
         public const ushort HeartOfMan = 2746;
         public const ushort SoulTetherVuln = SimOnlyStatus.First + 0;
         public const ushort Doom = 2976;

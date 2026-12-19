@@ -11,8 +11,8 @@ public sealed class DsrZone : IZone
     public static readonly DsrZone Instance = new();
     // The weather picks the arena: every phase's floor is in the one layout, each in an OB set shown
     // only under its own weathers. 66 shows P3's square r1fz_e00 floor.
-    // UNVERIFIED: the weather, taken to be P5's since both fight on Thordan's round floor.
-    public static readonly Phase P2 = new(Instance, "P2", 46, DsrConstants.BgmId.ThordanP2,
+    // 45 shows P2's floor.
+    public static readonly Phase P2 = new(Instance, "P2", 45, DsrConstants.BgmId.ThordanP2,
         init: world => world.EnforceArenaBoundary(new CircleArena(DsrConstants.Geometry.ArenaRadius), "Went past the arena's edge."));
     public static readonly Phase P3 = new(Instance, "P3", 66, DsrConstants.BgmId.Freefall,
         init: world => world.EnforceArenaBoundary(new SquareArena(DsrConstants.Geometry.ArenaHalfWidth), "Went past the arena's edge."));
