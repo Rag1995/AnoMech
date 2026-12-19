@@ -12,11 +12,14 @@ namespace AnoMech.Scenarios.Ucob.P3HeavensfallTrio;
 // Lily Doll (新みんとっと, H3 party: MT ST H1 H2 H3, D1 melee, D2 caster, D3 ranged; here the second
 // melee plays H3). Towers are numbered from Nael: ①-④ clockwise starting with one at her feet,
 // H1 H3 D1 D2; ⑴-⑷ counterclockwise, H2 MT ST D3. Everyone waits in the middle for the dives, then
-// spreads at the edge in the same two groups, the clockwise group on the clockwise side, clear of
-// the lines through the middle from Twintania and Bahamut. After the twisters they step in, hold
-// until the Megaflare puddles are placed, and wait 9y out on their tower's line for Heavensfall to
-// throw them in. For Thermionic Burst each side waits 45° off Nael's line and steps into it as soon
-// as the first pair has gone, then everyone stacks in the middle for Fireball.
+// spreads at the edge: H2 and H1 either side of Nael, D3 and D2 either side of the point across from
+// her, MT and ST west and H3 and D1 east of the middle of the three who landed. After the twisters
+// they step in, hold until the Megaflare puddles are placed, and wait 9y out on their tower's line
+// for Heavensfall to throw them in. For Thermionic Burst everyone ends at the root of a slice of
+// the first pair. Those the slices turn toward wait beside Nael's line, step over the first slice
+// once it has gone and go in on that line; those square to it or that the slices turn away from arc
+// in the way they turn. Hypernova falls away from the middle, then everyone stacks there for
+// Fireball.
 public sealed class UcobP3HeavensfallTrioJpAi : IScenarioAi<UcobP3HeavensfallTrioState>
 {
     public string Name => "JP · Lily Doll (新みんとっと)";
@@ -30,8 +33,6 @@ public sealed class UcobP3HeavensfallTrioJpAi : IScenarioAi<UcobP3HeavensfallTri
     public const float SpreadRadius = 20f;
     public const float HoldRadius = 16f;
     public const float ThrowFrom = 9f;
-    private static readonly float[] NaelOnSideOffsets = [60f, 80f, 100f, 120f];
-    private static readonly float[] NaelInMiddleOffsets = [10f, 80f, 100f, 170f];
 
     private UcobP3HeavensfallTrioState state = null!;
 
@@ -40,15 +41,19 @@ public sealed class UcobP3HeavensfallTrioJpAi : IScenarioAi<UcobP3HeavensfallTri
         state = stateParam;
         var spread = SpreadAngles(state);
         var towers = TowerAngles(state);
-        var burst = BurstSpots(state, towers);
+        var burst = BurstPaths(state, towers);
         var ai = new AiManager(world);
 
         ai.Move(0.5f, () => ByRole(role => S.OnCompass(45f * Array.IndexOf(Enum.GetValues<PartyRole>(), role), 1f)));
         ai.Move(S.DiveCast + 0.16f, () => ByRole(role => S.OnCompass(spread[role], SpreadRadius)), jitter: 0f);
         ai.Move(S.TwisterSnapshot + 0.1f, () => ByRole(role => S.OnCompass(spread[role], HoldRadius)), jitter: 0f);
         ai.Move(S.PuddlesCast + 0.1f, () => ByRole(role => S.OnCompass(towers[role], ThrowFrom)), jitter: 0f);
-        ai.Move(S.TowersResolve + 0.1f, () => ByRole(role => burst[role].Wait), jitter: 0f);
-        ai.Move(S.ThermionicCasts[0] + 3.04f, () => ByRole(role => burst[role].Slice), jitter: 0f);
+        foreach (var (role, steps) in burst)
+            foreach (var (at, point) in steps)
+            {
+                var who = role;
+                ai.Move(at, () => ByRole(r => r == who ? point : null), jitter: 0f);
+            }
         ai.Move(S.ThermionicCasts[^1] + 3.1f, () => ByRole(role => S.OnCompass(45f * Array.IndexOf(Enum.GetValues<PartyRole>(), role), 1f)), jitter: 0f);
     }
 
@@ -57,16 +62,18 @@ public sealed class UcobP3HeavensfallTrioJpAi : IScenarioAi<UcobP3HeavensfallTri
     {
         var nael = state.NaelDegrees;
         var (twin, bahamut) = UcobP3HeavensfallTrioState.Arrangements[state.Arrangement];
-        var naelInMiddle = twin * bahamut < 0;
-        var symmetry = naelInMiddle ? nael : nael + 45f * (twin + bahamut) / 2f;
-        var offsets = naelInMiddle ? NaelInMiddleOffsets : NaelOnSideOffsets;
-        var spots = new Dictionary<PartyRole, float>();
-        for (var i = 0; i < 4; i++)
+        var middle = nael + 45f * new[] { 0, twin, bahamut }.OrderBy(o => o).ElementAt(1);
+        return new Dictionary<PartyRole, float>
         {
-            spots[Clockwise[i]] = symmetry + offsets[i];
-            spots[Counterclockwise[i]] = symmetry - offsets[i];
-        }
-        return spots;
+            [PartyRole.ShieldHealer] = nael - 10f,
+            [PartyRole.RegenHealer] = nael + 10f,
+            [PartyRole.PhysRangedDps] = nael + 190f,
+            [PartyRole.CasterDps] = nael + 170f,
+            [PartyRole.MainTank] = middle - 80f,
+            [PartyRole.OffTank] = middle - 100f,
+            [PartyRole.MeleeDpsB] = middle + 80f,
+            [PartyRole.MeleeDpsA] = middle + 100f,
+        };
     }
 
     // Each one's tower, by its compass angle.
@@ -92,24 +99,63 @@ public sealed class UcobP3HeavensfallTrioJpAi : IScenarioAi<UcobP3HeavensfallTri
         return d > 355f ? d - 360f : d;
     }
 
-    // Those whose tower is on Nael's clockwise half wait 45° clockwise of her and step onto her line;
-    // the rest wait 45° clockwise of the line's far end and step onto that. Lined up 1.5y apart
-    // outward from 3y, in tower order.
-    public static Dictionary<PartyRole, (Vector3 Wait, Vector3 Slice)> BurstSpots(UcobP3HeavensfallTrioState state, Dictionary<PartyRole, float> towers)
+    public const float RimRadius = 19f;
+    public const float RootRadius = 7.5f;
+    // When those arcing in should reach the root, just ahead of the slices.
+    private const float RootBy = 32.15f;
+    private const float ArcStepDegrees = 15f;
+    // Where those the slices come at wait for the first pair, beside Nael's line.
+    private const float BesideLine = 22.5f;
+    // They step over its slice once it has gone, the second pair being two seconds behind it.
+    private const float CrossAfterFirstSlices = 28.75f;
+    // And walk in after the last Hypernova, so it falls at the edge.
+    private const float InAfterHypernova = 30.85f;
+
+    // Each one's way to the root of a slice of the first pair for Thermionic Burst: when it moves
+    // and where to. One the slices turn toward (less than 90° past Nael's line) waits beside the
+    // line, steps over the first slice once it has gone and goes in on that line, which the later
+    // slices never sweep again. One square to the line, or that the slices turn away from, arcs in
+    // the way they turn to the root ahead of it, behind them or ahead of them.
+    public static Dictionary<PartyRole, List<(float At, Vector3 Point)>> BurstPaths(UcobP3HeavensfallTrioState state, Dictionary<PartyRole, float> towers)
     {
         var nael = state.NaelDegrees;
-        var spots = new Dictionary<PartyRole, (Vector3, Vector3)>();
-        foreach (var half in towers.GroupBy(t => ClockwiseFrom(nael, t.Value) is >= -5f and < 175f))
+        var leaveTower = S.TowersResolve + 0.1f;
+        var paths = new Dictionary<PartyRole, List<(float, Vector3)>>();
+        foreach (var (role, tower) in towers)
         {
-            var line = half.Key ? nael : nael + 180f;
-            var lined = half.OrderBy(t => ClockwiseFrom(nael, t.Value)).ToList();
-            for (var i = 0; i < lined.Count; i++)
+            // Degrees past the end of Nael's line behind it, the way the slices turn.
+            var past = ((state.Turn * (tower - nael)) % 180f + 180f) % 180f;
+            if (past > 179f) past = 0f;
+            if (past < 90f)
             {
-                var radius = 3f + 1.5f * i;
-                spots[lined[i].Key] = (S.OnCompass(line + 45f, radius), S.OnCompass(line, radius));
+                var line = tower - state.Turn * past;
+                paths[role] =
+                [
+                    (leaveTower, S.OnCompass(line + state.Turn * BesideLine, RimRadius)),
+                    (CrossAfterFirstSlices, S.OnCompass(line, RimRadius)),
+                    (InAfterHypernova, S.OnCompass(line, RootRadius)),
+                ];
+                continue;
             }
+            var ahead = 180f - past;
+            var steps = (int)MathF.Ceiling(ahead / ArcStepDegrees);
+            var points = new List<Vector3>();
+            for (var i = 0; i <= steps; i++)
+            {
+                var f = (float)i / steps;
+                points.Add(S.OnCompass(tower + state.Turn * ahead * f, RimRadius + (RootRadius - RimRadius) * f));
+            }
+            var length = 1f + points.Zip(points.Skip(1), Vector3.Distance).Sum();
+            var at = MathF.Max(leaveTower, RootBy - length / AiManager.RunSpeed);
+            var path = new List<(float, Vector3)>();
+            for (var i = 0; i < points.Count; i++)
+            {
+                path.Add((at, points[i]));
+                if (i + 1 < points.Count) at += Vector3.Distance(points[i], points[i + 1]) / AiManager.RunSpeed;
+            }
+            paths[role] = path;
         }
-        return spots;
+        return paths;
     }
 
     private static IAiMove ByRole(Func<PartyRole, Vector3?> at) =>

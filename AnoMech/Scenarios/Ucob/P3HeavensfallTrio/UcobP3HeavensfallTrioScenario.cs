@@ -44,14 +44,24 @@ public sealed class UcobP3HeavensfallTrioScenario : IScenario
     public const float FireballMarker = 31.61f;
     public const float FireballHits = 36.77f;
     private const float HypernovaPuddleAfter = 1.4f;
-    // UNVERIFIED: when the twisters go; the replays only bound them as gone by the knockback.
-    private const float TwistersFade = 20.0f;
+    private const float TwistersFade = 21.43f;
+    // The pillar rises in the middle as Heavensfall lands and stays until the last slices; its
+    // beats step through its rise, hold and fall.
+    public const float PillarRises = 21.87f;
+    public const float PillarGone = 32.99f;
+    private static readonly (float At, uint State, uint Mask)[] PillarBeats =
+    [
+        (21.87f, 0x4, 0x8), (22.39f, 0x10, 0x20), (25.89f, 0x40, 0x80), (27.66f, 0x100, 0x200),
+        (29.43f, 0x400, 0x800), (31.25f, 0x1000, 0x2000), (32.99f, 0x4000, 0x8000),
+    ];
+    private const float PillarReach = 5.5f;
 
     private SimWorld world = null!;
     private UcobP3HeavensfallTrioState state = null!;
     private SimEnemy? bahamut, twintania, nael;
     private Twisters twisters = null!;
     private int puddles;
+    private Core.Game.Geometry.IObstacle? pillar;
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -59,6 +69,7 @@ public sealed class UcobP3HeavensfallTrioScenario : IScenario
         state = new UcobP3HeavensfallTrioState(world.Rng, settingsWindow.Overrides);
         twisters = new Twisters(world, EObjId.Twister, DirectorEventId, showsAfterSnapshot: 0.6f, reach: 1f, avoidRadius: 2f);
         puddles = 0;
+        pillar = null;
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UcobP3HeavensfallTrioState>)AiStrats[idx]).Run(state, world);
 
@@ -84,6 +95,12 @@ public sealed class UcobP3HeavensfallTrioScenario : IScenario
         world.Events.Add(TwistersFade, twisters.Fade);
         world.Events.Add(TwistersFade + 1f, twisters.Despawn);
         world.Events.Add(HeavensfallHits, () => nael?.CastFromHelper(Actions.Heavensfall, at: new Placement(Vector3.Zero, 0f)));
+        foreach (var (at, beatState, mask) in PillarBeats)
+            world.Events.Add(at, () => UcobZone.Instance.HeavensfallPillar?.PlayBeat(beatState, mask));
+        world.Events.Add(22.39f, () => UcobZone.Instance.HeavensfallFloor?.EObjSetState(2, 0x8005023C));
+        world.Events.Add(PillarGone, () => UcobZone.Instance.HeavensfallFloor?.EObjSetState(1, 0x8005023C));
+        world.Events.Add(PillarRises, () => pillar = world.Obstacles.Add(new Core.Game.Geometry.CircleObstacle(Vector2.Zero, PillarReach)));
+        world.Events.Add(PillarGone, () => { if (pillar is not null) world.Obstacles.Remove(pillar); pillar = null; });
         for (var k = 0; k < ThermionicCasts.Length; k++)
         {
             var pair = k;
