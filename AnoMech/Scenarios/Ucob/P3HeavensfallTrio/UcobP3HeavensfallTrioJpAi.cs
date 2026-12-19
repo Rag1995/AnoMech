@@ -15,10 +15,11 @@ namespace AnoMech.Scenarios.Ucob.P3HeavensfallTrio;
 // spreads at the edge: H2 and H1 either side of Nael, D3 and D2 either side of the point across from
 // her, MT and ST west and H3 and D1 east of the middle of the three who landed. After the twisters
 // they step in, hold until the Megaflare puddles are placed, and wait 9y out on their tower's line
-// for Heavensfall to throw them in. For Thermionic Burst each runs round the edge the way the slices
-// turn, ahead of them, and cuts in to the root of the first slice on that side, so Hypernova falls
-// at the edge rather than in the middle; one on or beside Nael's line instead lets the first slices
-// pass and steps back onto it. Then everyone stacks in the middle for Fireball.
+// for Heavensfall to throw them in. For Thermionic Burst everyone ends at the root of a slice of
+// the first pair. Those the slices turn toward wait beside Nael's line, step over the first slice
+// once it has gone and go in on that line; those square to it or that the slices turn away from arc
+// in the way they turn. Hypernova falls away from the middle, then everyone stacks there for
+// Fireball.
 public sealed class UcobP3HeavensfallTrioJpAi : IScenarioAi<UcobP3HeavensfallTrioState>
 {
     public string Name => "JP · Lily Doll (新みんとっと)";
@@ -100,19 +101,21 @@ public sealed class UcobP3HeavensfallTrioJpAi : IScenarioAi<UcobP3HeavensfallTri
 
     public const float RimRadius = 19f;
     public const float RootRadius = 7.5f;
-    // When everyone should reach the root, just ahead of the slices.
+    // When those arcing in should reach the root, just ahead of the slices.
     private const float RootBy = 32.15f;
-    private const float RimStepDegrees = 15f;
-    // Those starting on or beside Nael's line step back onto it once the first slices have gone.
-    private const float BackAfterFirstSlices = 28.75f;
+    private const float ArcStepDegrees = 15f;
+    // Where those the slices come at wait for the first pair, beside Nael's line.
+    private const float BesideLine = 22.5f;
+    // They step over its slice once it has gone, the second pair being two seconds behind it.
+    private const float CrossAfterFirstSlices = 28.75f;
     // And walk in after the last Hypernova, so it falls at the edge.
     private const float InAfterHypernova = 30.85f;
 
-    // Each one's way to the root of the first slice on its side for Thermionic Burst: when it
-    // moves and where to. Most run round the edge the way the slices turn, ahead of them. One
-    // whose tower is on Nael's line or the next spot along would have nearly the whole way to run,
-    // so it lets the first slices go past and steps back onto that line, which the later slices
-    // never sweep again: from the line itself it first steps aside against the turn.
+    // Each one's way to the root of a slice of the first pair for Thermionic Burst: when it moves
+    // and where to. One the slices turn toward (less than 90° past Nael's line) waits beside the
+    // line, steps over the first slice once it has gone and goes in on that line, which the later
+    // slices never sweep again. One square to the line, or that the slices turn away from, arcs in
+    // the way they turn to the root ahead of it, behind them or ahead of them.
     public static Dictionary<PartyRole, List<(float At, Vector3 Point)>> BurstPaths(UcobP3HeavensfallTrioState state, Dictionary<PartyRole, float> towers)
     {
         var nael = state.NaelDegrees;
@@ -120,37 +123,37 @@ public sealed class UcobP3HeavensfallTrioJpAi : IScenarioAi<UcobP3HeavensfallTri
         var paths = new Dictionary<PartyRole, List<(float, Vector3)>>();
         foreach (var (role, tower) in towers)
         {
-            // Degrees still to run, the way the slices turn, to the next end of Nael's line.
-            var ahead = ((state.Turn * (nael - tower)) % 180f + 180f) % 180f;
-            if (ahead < 1f) ahead = 180f;
-            if (ahead >= 157.5f)
+            // Degrees past the end of Nael's line behind it, the way the slices turn.
+            var past = ((state.Turn * (tower - nael)) % 180f + 180f) % 180f;
+            if (past > 179f) past = 0f;
+            if (past < 90f)
             {
-                var behind = 180f - ahead;
-                var back = tower - state.Turn * behind;
-                var wait = behind < 1f ? back - state.Turn * 22.5f : tower;
+                var line = tower - state.Turn * past;
                 paths[role] =
                 [
-                    (leaveTower, S.OnCompass(wait, RimRadius)),
-                    (BackAfterFirstSlices, S.OnCompass(back, RimRadius)),
-                    (InAfterHypernova, S.OnCompass(back, RootRadius)),
+                    (leaveTower, S.OnCompass(line + state.Turn * BesideLine, RimRadius)),
+                    (CrossAfterFirstSlices, S.OnCompass(line, RimRadius)),
+                    (InAfterHypernova, S.OnCompass(line, RootRadius)),
                 ];
                 continue;
             }
-            var end = tower + state.Turn * ahead;
-            var points = new List<Vector3> { S.OnCompass(tower, RimRadius) };
-            for (var left = ahead - RimStepDegrees; left > 0f; left -= RimStepDegrees)
-                points.Add(S.OnCompass(end - state.Turn * left, RimRadius));
-            points.Add(S.OnCompass(end, RimRadius));
-            points.Add(S.OnCompass(end, RootRadius));
+            var ahead = 180f - past;
+            var steps = (int)MathF.Ceiling(ahead / ArcStepDegrees);
+            var points = new List<Vector3>();
+            for (var i = 0; i <= steps; i++)
+            {
+                var f = (float)i / steps;
+                points.Add(S.OnCompass(tower + state.Turn * ahead * f, RimRadius + (RootRadius - RimRadius) * f));
+            }
             var length = 1f + points.Zip(points.Skip(1), Vector3.Distance).Sum();
             var at = MathF.Max(leaveTower, RootBy - length / AiManager.RunSpeed);
-            var steps = new List<(float, Vector3)>();
+            var path = new List<(float, Vector3)>();
             for (var i = 0; i < points.Count; i++)
             {
-                steps.Add((at, points[i]));
+                path.Add((at, points[i]));
                 if (i + 1 < points.Count) at += Vector3.Distance(points[i], points[i + 1]) / AiManager.RunSpeed;
             }
-            paths[role] = steps;
+            paths[role] = path;
         }
         return paths;
     }
