@@ -13,9 +13,12 @@ public sealed class Twisters(SimWorld world, uint eObjId, uint eventId, float sh
 {
     private readonly List<(SimEventObject Twister, IObstacle Obstacle)> live = new();
 
-    public void LeaveWhereEveryoneStands()
+    public void LeaveWhereEveryoneStands() => LeaveUnder(Alive());
+
+    // Only under these, as where a fight drops twisters on a few players.
+    public void LeaveUnder(IEnumerable<SimCharacter> members)
     {
-        var spots = Alive().Select(m => m.Position).ToList();
+        var spots = members.Where(m => m.IsAlive()).Select(m => m.Position).ToList();
         world.Events.Add(showsAfterSnapshot, () =>
         {
             for (var i = 0; i < spots.Count; i++)

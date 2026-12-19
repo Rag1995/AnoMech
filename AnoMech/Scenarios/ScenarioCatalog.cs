@@ -33,6 +33,7 @@ using AnoMech.Scenarios.Tea.P4FateBeta;
 using AnoMech.Scenarios.Tea.P4FinalWord;
 using AnoMech.Scenarios.Top.P6AlphaOmega;
 using AnoMech.Scenarios.Top.P6WaveCannon2;
+using AnoMech.Scenarios.Ucob.P3HeavensfallTrio;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
 using AnoMech.Scenarios.Umad;
 using AnoMech.Scenarios.Umad.P1TeleTrouncing;
@@ -142,6 +143,7 @@ public sealed class ScenarioCatalog
         new UltimatePredationScenario(),
         new UltimateAnnihilationScenario(),
         new UltimateSuppressionScenario(),
+        new UcobP3HeavensfallTrioScenario(),
         new UcobP5ExaflaresScenario(),
     ]);
 }
