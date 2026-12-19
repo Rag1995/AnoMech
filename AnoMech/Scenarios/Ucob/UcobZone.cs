@@ -27,6 +27,10 @@ public sealed class UcobZone : IZone
     private const float ArenaBeatAt = 1f;
     private SimEventObject? p5Arena;
 
+    // The P2/P3 Heavensfall pillar in the middle, and the floor piece that lights around it.
+    public SimEventObject? HeavensfallPillar { get; private set; }
+    public SimEventObject? HeavensfallFloor { get; private set; }
+
     public string Name => "The Unending Coil of Bahamut";
     public uint TerritoryId => 733;
     public Vector3 Origin => new(0f, 0f, 0f);
@@ -46,9 +50,9 @@ public sealed class UcobZone : IZone
         var deathWall = SpawnArenaEObj(world, UcobConstants.ArenaLayoutId.DeathWall, 0x6BF5D1, 1);
         p5Arena = SpawnArenaEObj(world, UcobConstants.ArenaLayoutId.P5Arena, 0x6D0597, 1);
         SpawnArenaEObj(world, UcobConstants.ArenaLayoutId.Piece1, 0x6D0616, 1);
-        SpawnArenaEObj(world, UcobConstants.ArenaLayoutId.Piece2, 0x6B6DD9, 4);
+        HeavensfallFloor = SpawnArenaEObj(world, UcobConstants.ArenaLayoutId.Piece2, 0x6B6DD9, 4);
         SpawnArenaEObj(world, UcobConstants.ArenaLayoutId.Piece3, 0x6B6DBB, 1);
-        SpawnArenaEObj(world, UcobConstants.ArenaLayoutId.Piece4, 0x6B6CB2, 1);
+        HeavensfallPillar = SpawnArenaEObj(world, UcobConstants.ArenaLayoutId.Piece4, 0x6B6CB2, 1);
         world.Events.Add(ArenaBeatAt, () => deathWall?.PlayBeat(4, 0x8));
     }
 
