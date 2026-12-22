@@ -140,11 +140,16 @@ public sealed class TopP5SigmaJpAi : TopP5SigmaAi
         return marks;
     }
 
+    // With Omega-F north and the arms south-west and south-east: attack1 and attack2 bait the arm
+    // lasers north-east and north-west; attack3 baits the far world at the edge on the side the
+    // spinner's Omega-F end turns toward, attack4 on the side its arm end turns toward, with the
+    // far world player inside attack4; the two left (unmarked or attack5) bait the near world at
+    // the south edge, the near world player inside them.
     protected override IAiMove HelloWorldPositions()
     {
         return AiMove.Create(
-            new(-13.5f, -14.2f),
             new(13.5f, -14.2f),
+            new(-13.5f, -14.2f),
             new(-19.5f, 0f),
             new(19.5f, 0f),
             new(-3.5f, 19f),
