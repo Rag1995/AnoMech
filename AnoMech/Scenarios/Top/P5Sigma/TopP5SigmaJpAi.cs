@@ -9,15 +9,8 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Top.P5Sigma;
 
-public sealed class TopP5SigmaJpAi(bool selfMark = false) : TopP5SigmaAi
+public sealed class TopP5SigmaJpAi : TopP5SigmaAi
 {
-    // Self-marking: everyone with one Quickening Dynamis and no Hello World presses a macro that
-    // puts the lowest free attack sign on themselves, so the numbers go in the order they press.
-    private const float FirstPressLatest = 2f;
-    private const float GapBetweenPressesShortest = 0.3f;
-    private const float GapBetweenPressesLongest = 1f;
-    private readonly List<(PartyRole Role, Sign Sign)> selfMarks = new();
-
     private const float Eighth = MathF.PI / 4f;
     private const float Sixteenth = MathF.PI / 8f;
     private const float TowerRingRadius = 17f;
@@ -34,7 +27,7 @@ public sealed class TopP5SigmaJpAi(bool selfMark = false) : TopP5SigmaAi
 
     private static readonly Sign[] AttackSigns = [Sign.Attack1, Sign.Attack2, Sign.Attack3, Sign.Attack4, Sign.Attack5];
 
-    public override string Name => selfMark ? "JP · Lily Doll (22.5°, self-marked 1-6)" : "JP · Lily Doll (22.5°)";
+    public override string Name => "JP · Lily Doll (22.5°)";
     public override string? Group => "JP";
 
     // Lily Doll's macro:
@@ -127,8 +120,6 @@ public sealed class TopP5SigmaJpAi(bool selfMark = false) : TopP5SigmaAi
 
     protected override RoleList BuildMarkingsOrder(SimParty party)
     {
-        if (selfMark) return SelfMarkedOrder(party);
-
         var rest = state.HelloWorldJumpOrder.List
                         .OrderBy(role => state.DynamisTargets.Contains(role) ? 0 : 1)
                         .ToList();
@@ -137,50 +128,6 @@ public sealed class TopP5SigmaJpAi(bool selfMark = false) : TopP5SigmaAi
             state.HandBait[0], state.HandBait[1], rest[0], rest[1], rest[2], rest[3],
             state.HelloWorldTargets[0], state.HelloWorldTargets[1],
         ]);
-    }
-
-    // attack1 to attack4 in the order they marked themselves, then the other two without Hello World
-    // (attack5, attack6 or unmarked), then near and far world.
-    private RoleList SelfMarkedOrder(SimParty party)
-    {
-        selfMarks.Clear();
-        var pressing = SelfMarkRng()
-                       .Shuffle(state.DynamisTargets.List.Where(r => !state.HelloWorldTargets.Contains(r)));
-        for (var i = 0; i < pressing.Count; i++)
-            selfMarks.Add((pressing[i], AttackSigns.Concat(new[] { Sign.Attack6 }).ElementAt(i)));
-        var numbered = pressing.Take(4).ToList();
-        var rest = Enum.GetValues<PartyRole>()
-                       .Where(r => !numbered.Contains(r) && !state.HelloWorldTargets.Contains(r))
-                       .OrderBy(r => pressing.Contains(r) ? pressing.ToList().IndexOf(r) : 99)
-                       .ToList();
-        return new RoleList(party, [.. numbered, .. rest, state.HelloWorldTargets[0], state.HelloWorldTargets[1]]);
-    }
-
-    // Seeded from the state the host sends, not a world stream: a peer replays this Ai in its own
-    // world and has to deal the same numbers.
-    private Rng SelfMarkRng()
-        => new(state.Order.List.Concat(state.DynamisTargets.List).Aggregate(17, (hash, role) => unchecked(hash * 31 + (int)role)));
-
-    protected override void PlaceMarkers(AiManager ai)
-    {
-        if (!selfMark)
-        {
-            base.PlaceMarkers(ai);
-            return;
-        }
-        world.Events.Add(MarkersAt, world.Party.ClearMarks);
-        var reactions = SelfMarkRng().Fork("presses");
-        var at = MarkersAt + reactions.NextSingle() * FirstPressLatest;
-        foreach (var (role, sign) in selfMarks)
-        {
-            world.Events.Add(at, () =>
-            {
-                if (world.Party.Get(role) is not { } member || !member.IsAlive()) return;
-                if (world.Party.IsBotDriven(member)) world.Party.Mark(sign, member);
-                else world.Announce($"{role}: your turn, mark yourself {sign}.");
-            });
-            at += GapBetweenPressesShortest + reactions.NextSingle() * (GapBetweenPressesLongest - GapBetweenPressesShortest);
-        }
     }
 
     protected override Dictionary<PartyRole, Sign> MarkerMapping()

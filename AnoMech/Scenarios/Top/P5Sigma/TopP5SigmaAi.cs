@@ -20,15 +20,12 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
     public virtual string? Group => "NA";
 
     protected TopP5SigmaState state = null!;
-    protected SimWorld world = null!;
     protected RoleList markingsOrder = null!;
-    protected const float MarkersAt = 43.5f;
     protected virtual float WaveCannonMoveAt => 20f;
 
     public void Run(TopP5SigmaState s, SimWorld world)
     {
         state = s;
-        this.world = world;
         var ai = new AiManager(world);
 
         markingsOrder = BuildMarkingsOrder(world.Party);
@@ -39,7 +36,7 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
         ai.Move(32f, KnockbackPrePosition);
         ai.Move(36f, KnockbackPosition, jitter: 0.1f, arrivalTime: 39.5f);
         ai.Move(41.5f, TowerPositions, jitter: 0.1f);
-        PlaceMarkers(ai);
+        ai.Automarker(43.5f, MarkerMapping);
         ai.Move(44f, InitialPositions, jitter: 3f);
         ai.Move(50f, RearLasersPrePosition, arrivalTime: 56.5f);
         ai.Move(58f, AdjustForLegs, arrivalTime: 60.5f);
@@ -54,8 +51,6 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
         return new(party, [handBait[0], hWJumpsOrder[0], handBait[1], hWJumpsOrder[1],
                         hWJumpsOrder[2], hWJumpsOrder[3], state.HelloWorldTargets[0], state.HelloWorldTargets[1]]);
     }
-
-    protected virtual void PlaceMarkers(AiManager ai) => ai.Automarker(MarkersAt, MarkerMapping);
 
     protected virtual IReadOnlyList<PartyRole> OmegaFOrder() => markingsOrder.List;
 
