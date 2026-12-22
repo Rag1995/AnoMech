@@ -27,7 +27,7 @@ public sealed class TopP5OmegaJpAi : TopP5OmegaAi
     }
 
     // Laid out with the monitors east (this is the west-monitor side, mirrored by the monitor):
-    // bind1 and bind2 take the monitor north-east and south-east of the middle; attack1 and attack2
+    // bind1 and bind2 take the monitor at the east edge either side of the monitor; attack1 and attack2
     // at the north and south edges take the distant world, which waits just south of the middle,
     // and attack3 out at the north-west edge and attack4 further in on that line take the near
     // world, which waits at the west edge. Near world then runs holder, attack4, attack3; distant
@@ -37,8 +37,8 @@ public sealed class TopP5OmegaJpAi : TopP5OmegaAi
         return AiMove.Create(
             new(19f, 0f),            // near world
             new(0.8f, 8.2f),         // distant world
-            new(-8f, -8f),           // bind1
-            new(-8f, 8f),            // bind2
+            new(-17.2f, -9.2f),      // bind1
+            new(-17.2f, 9.2f),       // bind2
             new(0.5f, -19f),         // attack1
             new(0.5f, 19f),          // attack2
             new(13.8f, -13.8f),      // attack3
