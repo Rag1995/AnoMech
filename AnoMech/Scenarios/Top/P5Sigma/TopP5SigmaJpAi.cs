@@ -144,8 +144,8 @@ public sealed class TopP5SigmaJpAi(bool selfMark = false) : TopP5SigmaAi
     private RoleList SelfMarkedOrder(SimParty party)
     {
         selfMarks.Clear();
-        var pressing = world.Stream("sigma-self-marks")
-                            .Shuffle(state.DynamisTargets.List.Where(r => !state.HelloWorldTargets.Contains(r)));
+        var pressing = SelfMarkRng()
+                       .Shuffle(state.DynamisTargets.List.Where(r => !state.HelloWorldTargets.Contains(r)));
         for (var i = 0; i < pressing.Count; i++)
             selfMarks.Add((pressing[i], AttackSigns.Concat(new[] { Sign.Attack6 }).ElementAt(i)));
         var numbered = pressing.Take(4).ToList();
@@ -156,6 +156,11 @@ public sealed class TopP5SigmaJpAi(bool selfMark = false) : TopP5SigmaAi
         return new RoleList(party, [.. numbered, .. rest, state.HelloWorldTargets[0], state.HelloWorldTargets[1]]);
     }
 
+    // Seeded from the state the host sends, not a world stream: a peer replays this Ai in its own
+    // world and has to deal the same numbers.
+    private Rng SelfMarkRng()
+        => new(state.Order.List.Concat(state.DynamisTargets.List).Aggregate(17, (hash, role) => unchecked(hash * 31 + (int)role)));
+
     protected override void PlaceMarkers(AiManager ai)
     {
         if (!selfMark)
@@ -164,7 +169,7 @@ public sealed class TopP5SigmaJpAi(bool selfMark = false) : TopP5SigmaAi
             return;
         }
         world.Events.Add(MarkersAt, world.Party.ClearMarks);
-        var reactions = world.Stream("sigma-self-mark-presses");
+        var reactions = SelfMarkRng().Fork("presses");
         var at = MarkersAt + reactions.NextSingle() * FirstPressLatest;
         foreach (var (role, sign) in selfMarks)
         {
