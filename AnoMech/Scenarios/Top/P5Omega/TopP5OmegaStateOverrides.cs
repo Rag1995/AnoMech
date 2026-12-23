@@ -21,6 +21,7 @@ public sealed class TopP5OmegaStateOverrides
     public bool? FirstWaveCannonFront { get; set; }
     public MonitorSide? MonitorSide { get; set; }
     public Direction? BettleSpawnDirection { get; set; }
+    public MarkerMode Markers { get; set; } = MarkerMode.Auto;
 
     // --- Per player: everyone has their own ---------------------------------------------
     public PerRoleSetting<HelloWorldOrderOption> HelloWorldOrder { get; set; } = new();

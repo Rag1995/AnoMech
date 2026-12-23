@@ -32,6 +32,9 @@ public sealed class TopP5OmegaState
 
     public MonitorSide MonitorSide { get; }
 
+    // A peer's replay keeps the automarker: hand marks live on each client.
+    public MarkerMode Markers { get; }
+
     public TopP5OmegaState(Rng rng, SimParty party, TopP5OmegaStateOverrides overrides)
     {
         this.rng = rng;
@@ -53,6 +56,7 @@ public sealed class TopP5OmegaState
         MonitorTargets = new RoleList(party, overrides.MonitorTargets ?? ResolveMonitorTargets());
         BettleSpawnDirection = overrides.BettleSpawnDirection ?? rng.NextCardinal();
         MonitorSide = overrides.MonitorSide ?? rng.NextObj(MonitorSide.Left, MonitorSide.Right);
+        Markers = overrides.Markers;
         FirstWaveCannonFront = overrides.FirstWaveCannonFront ?? rng.NextBool();
         var firstFAttack = overrides.FirstFAttack ?? RandomFAttack();
         var firstMAttack = overrides.FirstMAttack ?? RandomMAttack();

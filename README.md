@@ -18,6 +18,7 @@
   - P5 一運（Delta）：JP · Lily Doll（ハムカツ式，日服野良）
   - P5 二運（Sigma）：JP · Lily Doll（塔 22.5° 法，日服野良）
   - P5 三運（Omega）：JP · Lily Doll（日服野良）
+  - P5 二運／三運：ハロワ標記可選「Mark by hand」，由玩家用隊伍列表或 /mk 手動標記，bot 照身上的標記站位
   - P5 一運／二運／三運（Delta／Sigma／Omega）：B站莫古力（陸服）
   - P6 阿爾法歐米茄：新場景（完整時間軸，另有限制解除①、限制解除②、宇宙流星起點；真人負責的 LB 會判定）＋JP · Lily Doll（日服野良）
 - 絕境龍詩戰爭

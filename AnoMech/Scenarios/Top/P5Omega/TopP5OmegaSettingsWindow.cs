@@ -34,6 +34,7 @@ public sealed class TopP5OmegaSettingsWindow
             DrawWaveCannon();
             DrawMonitorSide();
             DrawBeetleSpawn();
+            DrawMarkers();
             if (solo)
             {
                 DrawExtraDynamis();
@@ -62,6 +63,15 @@ public sealed class TopP5OmegaSettingsWindow
         DrawForceButtons();
     }
 
+    private void DrawMarkers()
+    {
+        var v = Overrides.Markers;
+        SettingsGrid.Row("Hello World markers:");
+        if (ImGui.RadioButton("Automarker##marks", v == MarkerMode.Auto)) Overrides.Markers = MarkerMode.Auto;
+        ImGui.SameLine();
+        if (ImGui.RadioButton("Mark by hand##marks", v == MarkerMode.Hand)) Overrides.Markers = MarkerMode.Hand;
+    }
+
     private void ResetFight()
     {
         Overrides.FirstFAttack = null;
@@ -71,6 +81,7 @@ public sealed class TopP5OmegaSettingsWindow
         Overrides.FirstWaveCannonFront = null;
         Overrides.MonitorSide = null;
         Overrides.BettleSpawnDirection = null;
+        Overrides.Markers = MarkerMode.Auto;
     }
 
     private void ResetPerPlayer()

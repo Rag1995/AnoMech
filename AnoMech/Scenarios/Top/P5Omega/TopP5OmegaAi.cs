@@ -16,6 +16,8 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
     protected TopP5OmegaState state = null!;
 
     protected RoleList? helloWorld1;
+    // The second Hello World's seats as the player's hand marks put them; null with the automarker.
+    private RoleList? helloWorld2Hand;
 
     public void Run(TopP5OmegaState s, SimWorld world)
     {
@@ -25,13 +27,19 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
         ai.Move(0f, InitialPositions);
         ai.Move(20f, Dodge(0), arrivalTime: 24f);
         ai.Move(24f, Dodge(1), arrivalTime: 28f);
-        ai.Automarker(28f, () => HelloWorldMarkers(helloWorld1?.List, 1));
+        if (state.Markers == MarkerMode.Auto)
+            ai.Automarker(28f, () => HelloWorldMarkers(helloWorld1?.List, 1));
+        else
+            world.Events.Add(31f, () => helloWorld1 = HandMarked(world.Party, helloWorld1?.List, 1));
         ai.Move(32f, HelloWorld1Pos, jitter: 0.1f, arrivalTime: 41f);
         // state.HelloWorld2 is resolved host-only by TopP5OmegaScenario (see its own doc
         // comment) and broadcast, not rolled here -- this Ai runs identically for the host's
         // bots and a peer's own replay, and a live status read + shuffle would let the two
         // diverge on who stands where.
-        ai.Automarker(47f, () => HelloWorldMarkers(HelloWorld2Order(state.HelloWorld2), 2));
+        if (state.Markers == MarkerMode.Auto)
+            ai.Automarker(47f, () => HelloWorldMarkers(HelloWorld2Order(state.HelloWorld2), 2));
+        else
+            world.Events.Add(52f, () => helloWorld2Hand = HandMarked(world.Party, HelloWorld2Order(state.HelloWorld2), 2));
         ai.Move(48f, GatherMiddle, jitter: 0f);
         ai.Move(53f, HelloWorld2Pos, arrivalTime: 57f);
         ai.Move(62f, InitialPositions);
@@ -104,7 +112,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
             new (0, 0),
             new (0, 0)
         )
-        .Assignments(HelloWorld2Order(state.HelloWorld2))
+        .Assignments(HelloWorld2Seats())
         .ApplyPositions(state.BettleSpawnDirection.Apply);
     }
 
@@ -120,7 +128,7 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
             new (4, 19f),
             new (19f, 0)
         )
-        .Assignments(HelloWorld2Order(state.HelloWorld2))
+        .Assignments(HelloWorld2Seats())
         .ApplyPositions(state.BettleSpawnDirection.Apply);
     }
 
@@ -149,6 +157,16 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
     private void AdjustForSafeMonitorSide(IAiPositions move)
     {
         move.MultiplyX(state.MonitorSide.Mul);
+    }
+
+    private IReadOnlyList<PartyRole>? HelloWorld2Seats() => helloWorld2Hand?.List ?? HelloWorld2Order(state.HelloWorld2);
+
+    // Seats rebuilt from the signs the player placed, each sign taking the seat the automarker
+    // would have given it; the two debuff holders stay put.
+    private RoleList? HandMarked(SimParty party, IReadOnlyList<PartyRole>? seats, int round)
+    {
+        if (seats == null) return null;
+        return HandPlacedSigns.Reorder(party, seats, HandPlacedSigns.Plan(HelloWorldMarkers(seats, round), seats), [seats[0], seats[1]]);
     }
 
     // The second Hello World's seats as the host dealt them: the two debuffed, the two tethers, the

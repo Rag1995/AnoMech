@@ -32,6 +32,7 @@ public sealed class TopP5SigmaSettingsWindow
 #endif
             DrawSpinnerRotation();
             DrawOmegaFForm();
+            DrawMarkers();
             if (solo)
             {
                 DrawHelloWorld();
@@ -56,6 +57,15 @@ public sealed class TopP5SigmaSettingsWindow
         SettingsGrid.ConflictRows(Overrides.Validate());
     }
 
+    private void DrawMarkers()
+    {
+        var v = Overrides.Markers;
+        SettingsGrid.Row("Hello World markers:");
+        if (ImGui.RadioButton("Automarker##marks", v == MarkerMode.Auto)) Overrides.Markers = MarkerMode.Auto;
+        ImGui.SameLine();
+        if (ImGui.RadioButton("Mark by hand##marks", v == MarkerMode.Hand)) Overrides.Markers = MarkerMode.Hand;
+    }
+
     private void ResetFight()
     {
 #if DEBUG
@@ -66,6 +76,7 @@ public sealed class TopP5SigmaSettingsWindow
         Overrides.TowerNorthFlip = null;
         Overrides.SpinnerRotation = null;
         Overrides.OmegaFForm = null;
+        Overrides.Markers = MarkerMode.Auto;
     }
 
     private void ResetPerPlayer()

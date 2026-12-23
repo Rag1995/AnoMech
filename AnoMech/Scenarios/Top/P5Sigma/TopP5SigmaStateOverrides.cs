@@ -15,6 +15,7 @@ public sealed class TopP5SigmaStateOverrides
     public Direction? NewNorthB { get; set; }
     public Rotation? SpinnerRotation { get; set; }
     public OmegaAttack? OmegaFForm { get; set; }
+    public MarkerMode Markers { get; set; } = MarkerMode.Auto;
 
     // --- Per player: everyone has their own ---------------------------------------------
     // Near takes the first tether, Far the second, None keeps that seat out. Only one seat can
