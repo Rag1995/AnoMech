@@ -22,6 +22,8 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
     protected TopP5SigmaState state = null!;
     protected RoleList markingsOrder = null!;
     protected virtual float WaveCannonMoveAt => 20f;
+    // Hand marks are read just before the party splits for the rear lasers.
+    private const float HandMarksReadAt = 49.5f;
 
     public void Run(TopP5SigmaState s, SimWorld world)
     {
@@ -36,7 +38,11 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
         ai.Move(32f, KnockbackPrePosition);
         ai.Move(36f, KnockbackPosition, jitter: 0.1f, arrivalTime: 39.5f);
         ai.Move(41.5f, TowerPositions, jitter: 0.1f);
-        ai.Automarker(43.5f, MarkerMapping);
+        if (state.Markers == MarkerMode.Auto)
+            ai.Automarker(43.5f, MarkerMapping);
+        else
+            world.Events.Add(HandMarksReadAt, () => markingsOrder = HandPlacedSigns.Reorder(world.Party, markingsOrder.List,
+                HandPlacedSigns.Plan(MarkerMapping(), markingsOrder.List), state.HelloWorldTargets.List));
         ai.Move(44f, InitialPositions, jitter: 3f);
         ai.Move(50f, RearLasersPrePosition, arrivalTime: 56.5f);
         ai.Move(58f, AdjustForLegs, arrivalTime: 60.5f);

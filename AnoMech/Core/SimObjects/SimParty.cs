@@ -247,6 +247,17 @@ public sealed class SimParty : ISimObject
 
     public void ClearMarks() => Player?.ActorControl.ClearMarks();
 
+    // The member wearing a sign as the client shows it, the player's own hand marks included.
+    public PartyRole? WearerOf(Sign sign)
+    {
+        var wearer = Natives.HeadMarkers?.Wearer(sign).ObjectId ?? 0;
+        if (wearer == 0) return null;
+        foreach (var role in Enum.GetValues<PartyRole>())
+            if (Get(role) is { } member && member.GameObjectId.ObjectId == wearer)
+                return role;
+        return null;
+    }
+
     // Between runs of one zone stay: the members stay spawned, what the run left on them goes.
     internal void EndRun()
     {

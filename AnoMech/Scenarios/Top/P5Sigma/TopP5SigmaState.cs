@@ -40,6 +40,9 @@ namespace AnoMech.Scenarios.Top.P5Sigma
         // choose different hand-bait targets than the host's bots did.
         public RoleList HandBait { get; }
 
+        // A peer's replay keeps the automarker: hand marks live on each client.
+        public MarkerMode Markers { get; }
+
         // The other four, in the order TopP5SigmaAi marks and places them; resolved here for the
         // same reason as HandBait.
         public RoleList HelloWorldJumpOrder { get; }
@@ -67,6 +70,7 @@ namespace AnoMech.Scenarios.Top.P5Sigma
             NewNorthB = overrides.NewNorthB ?? rng.NextDirection();
             SpinnerRotation = overrides.SpinnerRotation ?? rng.NextObj(Rotation.Clockwise, Rotation.CounterClockwise);
             OmegaFAttack = overrides.OmegaFForm ?? rng.NextObj(OmegaAttack.Legs, OmegaAttack.Staff);
+            Markers = overrides.Markers;
 
             var (helloSlots, helloMembership) = overrides.ResolveHelloWorld(party.PlayerRole);
             HelloWorldTargets = new RoleListBuilder

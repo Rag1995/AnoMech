@@ -25,6 +25,7 @@ internal sealed class FakeGame
     private readonly FakeHaterList haterList;
     private readonly FakeLimitBreakController limitBreak = new();
     private readonly FakeWaymarks waymarks = new();
+    internal readonly FakeHeadMarkers HeadMarkers = new();
     private readonly FakeBgm bgm;
 
     private FakeGame()
@@ -68,6 +69,7 @@ internal sealed class FakeGame
         Natives.PlayerConditions = PlayerConditions;
         Natives.LimitBreak = limitBreak;
         Natives.Waymarks = waymarks;
+        Natives.HeadMarkers = HeadMarkers;
         Natives.Bgm = bgm;
         DalamudServices.Install(nameof(Plugin.Framework), Framework);
     }

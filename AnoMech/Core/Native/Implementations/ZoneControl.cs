@@ -764,8 +764,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
             var opcode = *(ushort*)a2;
             if (opcode == heartbeatOpcode)
                 return sendPacketHook.Original(a1, a2, a3, a4);
-            var count = heldOutbound.AddOrUpdate(opcode, 1, (_, held) => held + 1);
-            if (count <= HeldPacketsLoggedPerOpcode) LogHeldPacket(opcode, count, a2);
+            heldOutbound.AddOrUpdate(opcode, 1, (_, held) => held + 1);
         }
         catch (Exception e)
         {
@@ -773,18 +772,6 @@ public sealed unsafe partial class ZoneControl : IZoneControl
             return defaultReturn;
         }
         return defaultReturn;
-    }
-
-    // The first few of each outgoing packet the firewall holds, as hex, so the requests a stay's
-    // own clicks make (a head marker placed on a sim member, say) can be read back from a log.
-    private const int HeldPacketsLoggedPerOpcode = 20;
-    private const int HeldPacketLogBytes = 0x40;
-
-    private static void LogHeldPacket(ushort opcode, long count, nint packet)
-    {
-        var bytes = new byte[HeldPacketLogBytes];
-        Marshal.Copy(packet, bytes, 0, bytes.Length);
-        DiagnosticLog.Info($"[ZoneControl] Held outbound 0x{opcode:X4} #{count}: {Convert.ToHexString(bytes)}");
     }
 
     private void ReceivePacketDetour(PacketDispatcher* a1, uint a2, nint a3)
