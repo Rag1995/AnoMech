@@ -14,6 +14,7 @@
   - P3 開場（Transition，コロッサスブロー）：新場景＋JP · Lily Doll（日服野良）
   - P3 Hello, World：新場景＋JP · Lily Doll（日服野良）
   - P3 Monitors（オーバーサンプル波動砲）：新場景＋JP · Lily Doll（検知式，TDH／HTDH）
+  - P3 Monitors（オーバーサンプル波動砲）：JP · 十字式（MM+W 十字式優化法，T/H 與 DPS 各自成對交換）
   - P4 Blue Screen（波動砲）：新場景＋JP · Lily Doll（日服野良）
   - P5 一運（Delta）：JP · Lily Doll（ハムカツ式，日服野良）
   - P5 二運（Sigma）：JP · Lily Doll（塔 22.5° 法，日服野良）
