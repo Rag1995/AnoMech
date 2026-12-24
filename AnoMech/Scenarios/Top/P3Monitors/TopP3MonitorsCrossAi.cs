@@ -33,20 +33,20 @@ public sealed class TopP3MonitorsCrossAi : IScenarioAi<TopP3MonitorsState>
     // East-west monitors step a yalm towards where their screen points, clear of the line.
     private const float ScreenStep = 1f;
 
-    private enum Group { TanksHealers, Dps }
+    private enum Side { TanksHealers, Dps }
 
-    private sealed record Seat(Group Group, bool NorthSouth, bool Inner);
+    private sealed record Seat(Side Side, bool NorthSouth, bool Inner);
 
     private static readonly Dictionary<PartyRole, Seat> Start = new()
     {
-        [PartyRole.RegenHealer] = new(Group.TanksHealers, true, false),
-        [PartyRole.MainTank] = new(Group.TanksHealers, true, true),
-        [PartyRole.OffTank] = new(Group.TanksHealers, false, true),
-        [PartyRole.ShieldHealer] = new(Group.TanksHealers, false, false),
-        [PartyRole.PhysRangedDps] = new(Group.Dps, false, false),
-        [PartyRole.MeleeDpsA] = new(Group.Dps, false, true),
-        [PartyRole.MeleeDpsB] = new(Group.Dps, true, true),
-        [PartyRole.CasterDps] = new(Group.Dps, true, false),
+        [PartyRole.RegenHealer] = new(Side.TanksHealers, true, false),
+        [PartyRole.MainTank] = new(Side.TanksHealers, true, true),
+        [PartyRole.OffTank] = new(Side.TanksHealers, false, true),
+        [PartyRole.ShieldHealer] = new(Side.TanksHealers, false, false),
+        [PartyRole.PhysRangedDps] = new(Side.Dps, false, false),
+        [PartyRole.MeleeDpsA] = new(Side.Dps, false, true),
+        [PartyRole.MeleeDpsB] = new(Side.Dps, true, true),
+        [PartyRole.CasterDps] = new(Side.Dps, true, false),
     };
 
     private static readonly PartyRole[][] Groups =
@@ -79,7 +79,7 @@ public sealed class TopP3MonitorsCrossAi : IScenarioAi<TopP3MonitorsState>
         var awayX = state.BossRight ? -1f : 1f;
         var eastWest = seats.Where(s => state.HasMonitor(s.Key) && !s.Value.NorthSouth).Select(s => s.Key).ToList();
         var northSouth = seats.Single(s => state.HasMonitor(s.Key) && s.Value.NorthSouth).Key;
-        var sameGroup = eastWest.Select(r => seats[r].Group).Distinct().Count() == 1;
+        var sameGroup = eastWest.Select(r => seats[r].Side).Distinct().Count() == 1;
 
         foreach (var (role, seat) in seats)
         {
@@ -92,7 +92,7 @@ public sealed class TopP3MonitorsCrossAi : IScenarioAi<TopP3MonitorsState>
             }
             else if (eastWest.Contains(role))
             {
-                var south = seat.Group == Group.TanksHealers;
+                var south = seat.Side == Side.TanksHealers;
                 if (sameGroup && seat.Inner) south = !south;
                 at.Y += south ? ScreenStep : -ScreenStep;
                 facing = Facing(new Vector2(0f, south ? 1f : -1f), state.MonitorRight[role]);
@@ -133,7 +133,7 @@ public sealed class TopP3MonitorsCrossAi : IScenarioAi<TopP3MonitorsState>
     private static Vector2 Spot(Seat seat)
     {
         var d = seat.Inner ? Inner : Outer;
-        return seat.Group == Group.TanksHealers
+        return seat.Side == Side.TanksHealers
             ? seat.NorthSouth ? new Vector2(0f, -d) : new Vector2(d, 0f)
             : seat.NorthSouth ? new Vector2(0f, d) : new Vector2(-d, 0f);
     }
