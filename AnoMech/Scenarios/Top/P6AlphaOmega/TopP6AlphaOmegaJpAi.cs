@@ -19,7 +19,7 @@ namespace AnoMech.Scenarios.Top.P6AlphaOmega;
 //   【コスモメテオ】頭割り基本A集合 ※D3フレア時頭割りC集合 / MT D3 D4 / H1 H2 / D1 ST D2
 //   LB3: Cosmo Memory ST; Magic Numbers MT→H1→ST→H2 (the scenario presses them for bots)
 // The exaflare route and the first Cosmo Arrow's safe squares follow Knucklesssss/AnoMech-TW; the
-// second Cosmo Arrow follows Exasquares/WC2's Standard strat, mirrored onto the macro's pairs.
+// second Cosmo Arrow is LilyDollSecondArrow, shared with Exasquares/WC2.
 public sealed class TopP6AlphaOmegaJpAi : IScenarioAi<TopP6AlphaOmegaState>
 {
     public string Name => "JP · Lily Doll";
@@ -67,10 +67,9 @@ public sealed class TopP6AlphaOmegaJpAi : IScenarioAi<TopP6AlphaOmegaState>
             Unlimited(time.FirstUnlimited, 0);
             Move(time.FirstUnlimited + TopP6Timeline.LastPuddle + 0.05f, r => At(EightWay[r], 2f));
             Move(time.FirstCannon + 0.05f, r => At(EightWay[r], Clock));
-            Move(time.FirstCannon + TopP6Timeline.SecondProtean + 0.05f, StackOnC);
+            Move(time.FirstCannon + TopP6Timeline.SecondProtean + 0.05f, LilyDollSecondArrow.StackOnC);
             Move(time.FirstCharge + 0.05f, AutoSpot);
-            SecondArrow(time.SecondArrow, state.SecondArrowInFirst);
-            ai.Move(time.SecondArrow + 20f, () => All(StackOnC), Exact, arrivalTime: time.SecondArrow + 27f);
+            LilyDollSecondArrow.Run(ai, time.SecondArrow, state.SecondArrowInFirst);
             Move(time.SecondCharge + 0.05f, AutoSpot);
         }
 
@@ -145,72 +144,6 @@ public sealed class TopP6AlphaOmegaJpAi : IScenarioAi<TopP6AlphaOmegaState>
             Move(at + TopP6Timeline.FirstPuddle + (step - 1) * TopP6Timeline.PuddleInterval + 0.05f, _ => spot);
         }
         return (angle, turn, direction);
-    }
-
-    private static Vector2? StackOnC(PartyRole role) => IsTank(role) ? new Vector2(0f, 11.63f) : new Vector2(0f, 13.63f);
-
-    // ---- The second Cosmo Arrow ------------------------------------------------------------------
-
-    // Exasquares/WC2's Standard: pairs on the corners, the DPS on the corner and the support moved
-    // round towards a cardinal. Worked in its seats, then mirrored across the NE-SW diagonal so the
-    // supports turn clockwise, and reseated onto the macro's pairs (MT/D3 NW, H2/D4 NE, H1/D1 SW,
-    // ST/D2 SE): MT north, H2 east, ST south, H1 west.
-    private static readonly Dictionary<PartyRole, Vector2> StandardCorner = new()
-    {
-        [PartyRole.MainTank] = new(1f, -1f), [PartyRole.OffTank] = new(-1f, 1f), [PartyRole.RegenHealer] = new(-1f, -1f), [PartyRole.ShieldHealer] = new(1f, 1f),
-        [PartyRole.MeleeDpsA] = new(-1f, 1f), [PartyRole.MeleeDpsB] = new(1f, 1f), [PartyRole.PhysRangedDps] = new(1f, -1f), [PartyRole.CasterDps] = new(-1f, -1f),
-    };
-
-    private static readonly Dictionary<PartyRole, PartyRole> StandardSeatToLily = new()
-    {
-        [PartyRole.MainTank] = PartyRole.ShieldHealer, [PartyRole.PhysRangedDps] = PartyRole.CasterDps,
-        [PartyRole.ShieldHealer] = PartyRole.MainTank, [PartyRole.MeleeDpsB] = PartyRole.PhysRangedDps,
-        [PartyRole.OffTank] = PartyRole.RegenHealer, [PartyRole.MeleeDpsA] = PartyRole.MeleeDpsA,
-        [PartyRole.RegenHealer] = PartyRole.OffTank, [PartyRole.CasterDps] = PartyRole.MeleeDpsB,
-    };
-
-    private void SecondArrow(float b, bool inFirst)
-    {
-        Standard(b + 2f, seat => Corner(seat, inFirst ? 6f : 9f));
-        Standard(b + 10.5f, seat => Corner(seat, inFirst ? 4f : 11f));
-        if (inFirst)
-        {
-            Standard(b + 14.5f, seat => Split(seat, 11f, -5f, -11f));
-            Standard(b + 18.5f, seat => IsSupport(seat) ? Split(seat, 0f, 1f, -10f) : null);
-            Standard(b + 20.5f, seat => Split(seat, 9f, 1f, -8f));
-        }
-        else
-        {
-            Standard(b + 14.5f, seat => Corner(seat, 9f));
-            Standard(b + 16.5f, seat => Split(seat, 11f, 1f, -10f));
-            Standard(b + 18.5f, seat => Split(seat, 9f, 1f, -8f));
-        }
-    }
-
-    private static bool IsSupport(PartyRole seat) => seat is PartyRole.MainTank or PartyRole.OffTank or PartyRole.RegenHealer or PartyRole.ShieldHealer;
-
-    private static Vector2 Corner(PartyRole seat, float distance) => StandardCorner[seat] * distance;
-
-    private static Vector2 Split(PartyRole seat, float dpsCorner, float right, float front)
-    {
-        var p = StandardCorner[seat];
-        if (!IsSupport(seat)) return p * dpsCorner;
-        return seat switch
-        {
-            PartyRole.MainTank => p + new Vector2(-right, front),
-            PartyRole.OffTank => p + new Vector2(right, -front),
-            PartyRole.RegenHealer => p + new Vector2(front, right),
-            _ => p + new Vector2(-front, -right),
-        };
-    }
-
-    private void Standard(float at, Func<PartyRole, Vector2?> spotForSeat)
-    {
-        Move(at, lily =>
-        {
-            var seat = StandardSeatToLily.First(e => e.Value == lily).Key;
-            return spotForSeat(seat) is { } p ? new Vector2(-p.Y, -p.X) : null;
-        });
     }
 
     // ---- Cosmo Meteor ----------------------------------------------------------------------------
