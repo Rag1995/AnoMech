@@ -22,6 +22,7 @@
   - P5 二運／三運：ハロワ標記可選「Mark by hand」，由玩家用隊伍列表或 /mk 手動標記，bot 照身上的標記站位
   - P5 一運／二運／三運（Delta／Sigma／Omega）：B站莫古力（陸服）
   - P6 阿爾法歐米茄：新場景（完整時間軸，另有限制解除①、限制解除②、宇宙流星起點；真人負責的 LB 會判定）＋JP · Lily Doll（日服野良）
+  - P6 Exasquares/WC2（宇宙天箭＋波動砲）：JP · Lily Doll（配對散開 MTD3 H2D4 / H1D1 STD2，頭割り C 集合）
 - 絕境龍詩戰爭
   - 場標：JP · Lily Doll（在主視窗「Waymarks」下拉選單選擇）
   - P2 聖杖前半（Sanctity of the Ward 1）：新場景＋JP · Lily Doll（ゼフィラン基準，剣1＋MT組→對角、剣2＋ST組→後方，組內不符者與搭檔交換）
