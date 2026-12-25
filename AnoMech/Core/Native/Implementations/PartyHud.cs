@@ -68,11 +68,16 @@ internal sealed unsafe class PartyHud : IPartyHud
         realParty = default;
     }
 
-    // The player first, then the bots in role order: the slot order the player sees.
+    // The slot order the player sees: by the configured role order, the player first unless they
+    // chose otherwise.
     private static List<nint> OrderedMembers(SimParty party)
     {
+        var order = Plugin.Config.ValidPartyListOrder();
+        var meFirst = Plugin.Config.PartyListMeFirst;
         var list = new List<nint>();
-        foreach (var member in party.AllMembers().OrderBy(m => m is SimNpc ? 1 : 0))
+        foreach (var member in party.AllMembers()
+                     .OrderBy(m => meFirst && m is SimPlayer ? 0 : 1)
+                     .ThenBy(m => m is ISimPartyMember p ? Array.IndexOf(order, (int)p.Role) : 8))
         {
             var bc = member.BattleCharaPtr();
             if (bc != null) list.Add((nint)bc);

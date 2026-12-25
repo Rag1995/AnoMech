@@ -97,6 +97,10 @@ public class ConfigWindow : Window, IDisposable
 
         ImGui.Separator();
 
+        DrawPartyListOrder();
+
+        ImGui.Separator();
+
         var logging = configuration.EnableEventLogging;
         if (ImGui.Checkbox("Enable event logging", ref logging))
         {
@@ -133,6 +137,50 @@ public class ConfigWindow : Window, IDisposable
                 "the sim zone this way. You still can't send anything to the server " +
                 "while in the instance.");
 #endif
+    }
+
+    private static readonly string[] RoleLabels = ["MT", "ST", "H1", "H2", "D1", "D2", "D3", "D4"];
+
+    // The sim party's order in the game's party list: move a role up or down.
+    private void DrawPartyListOrder()
+    {
+        ImGui.TextUnformatted("Party list order");
+        var meFirst = configuration.PartyListMeFirst;
+        if (ImGui.Checkbox("Keep me at the top##party-list-me-first", ref meFirst))
+        {
+            configuration.PartyListMeFirst = meFirst;
+            configuration.Save();
+        }
+        var order = configuration.ValidPartyListOrder().ToArray();
+        var moved = false;
+        for (var i = 0; i < order.Length; i++)
+        {
+            ImGui.PushID($"party-list-{i}");
+            if (ImGui.ArrowButton("##up", ImGuiDir.Up) && i > 0)
+            {
+                (order[i - 1], order[i]) = (order[i], order[i - 1]);
+                moved = true;
+            }
+            ImGui.SameLine();
+            if (ImGui.ArrowButton("##down", ImGuiDir.Down) && i < order.Length - 1)
+            {
+                (order[i + 1], order[i]) = (order[i], order[i + 1]);
+                moved = true;
+            }
+            ImGui.SameLine();
+            ImGui.TextUnformatted($"{i + 1}. {RoleLabels[order[i]]}");
+            ImGui.PopID();
+        }
+        if (ImGui.Button("Reset##party-list-order"))
+        {
+            order = [0, 1, 2, 3, 4, 5, 6, 7];
+            moved = true;
+        }
+        if (moved)
+        {
+            configuration.PartyListOrder = order;
+            configuration.Save();
+        }
     }
 
     private void DrawMultiplayerServer()

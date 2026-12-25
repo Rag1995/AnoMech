@@ -1,5 +1,6 @@
 using Dalamud.Configuration;
 using System;
+using System.Linq;
 using AnoMech.Multiplayer;
 using AnoMech.Network;
 
@@ -85,6 +86,17 @@ public class Configuration : IPluginConfiguration
 
     // Survivable hits kill a human player whose mitigation is below the hit's threshold; off, they always survive. Gated by EnableUserActions.
     public bool EnableTankMitigation { get; set; } = true;
+
+    // The sim party's order in the game's party list, as PartyRole values (MT ST H1 H2 D1 D2 D3
+    // D4 = 0-7). Anything that isn't all eight once each falls back to that default.
+    public int[] PartyListOrder { get; set; } = [0, 1, 2, 3, 4, 5, 6, 7];
+    // The player at the top of the list whatever their role, as the game itself lists them.
+    public bool PartyListMeFirst { get; set; } = true;
+
+    public int[] ValidPartyListOrder()
+        => PartyListOrder is { Length: 8 } order && order.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, 8))
+            ? order
+            : [0, 1, 2, 3, 4, 5, 6, 7];
 
     // Firewall opcode config — updated automatically by OpcodeUpdater on game version change.
     public uint[] ZoneDownOpcodes { get; set; } = [];
