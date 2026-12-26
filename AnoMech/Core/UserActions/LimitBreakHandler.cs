@@ -40,6 +40,7 @@ internal sealed class LimitBreakHandler : IUserActionHandler
         var group = Group((user as ISimPartyMember)?.Role, party.LimitBreak.FilledBars);
         foreach (var member in party.AllMembers()) member.ActorControl.LimitBreakResolve(actionId, member == user, group);
         party.LimitBreak.Spend();
+        party.NoteLimitBreak(user);
         DiagnosticLog.Info($"[LimitBreak] {(user as ISimPartyMember)?.Role} used {Natives.Data.ActionName(actionId)} ({actionId}) -- the gauge is spent.");
     }
 

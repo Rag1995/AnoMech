@@ -37,6 +37,17 @@ public sealed class SimParty : ISimObject
 
     public LimitBreakGauge LimitBreak { get; }
 
+    // Who last brought a limit break to its end, and how many have this stay: lets a scenario tell
+    // which seat spent the gauge, which the gauge alone can't.
+    public PartyRole? LastLimitBreakRole { get; private set; }
+    public int LimitBreaksResolved { get; private set; }
+
+    internal void NoteLimitBreak(SimCharacter user)
+    {
+        LastLimitBreakRole = (user as ISimPartyMember)?.Role;
+        LimitBreaksResolved++;
+    }
+
     // The bot in `role` uses its job's limit break at the level the gauge allows. Skipped for a
     // slot that is not a bot (humans press their own), with no bar filled, or while mitigation is
     // not required: the limit break is mitigation, and nothing would check it.

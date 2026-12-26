@@ -293,8 +293,10 @@ public abstract class TopP6AlphaOmegaScenario(TopP6Start start) : IScenario
         }
 
         // The comets go to the caster's limit break, the meteors to the ranged one.
-        LimitBreakKills(CometLimitBreak, at, at + TopP6Timeline.CasterLimitBreak, at + 12f, comets);
-        LimitBreakKills(MeteorLimitBreak, at + 12f, at + TopP6Timeline.RangedLimitBreak, at + TopP6Timeline.FlareMarkers, meteors);
+        // A human's may come late, a long cast and all: it counts until just before the meteors land.
+        var deadline = at + TopP6Timeline.MeteorVisual - 0.2f;
+        LimitBreakKills(CometLimitBreak, at, at + TopP6Timeline.CasterLimitBreak, at + 12f, deadline, comets);
+        LimitBreakKills(MeteorLimitBreak, at + 12f, at + TopP6Timeline.RangedLimitBreak, at + TopP6Timeline.FlareMarkers, deadline, meteors);
         world.Events.Add(at + TopP6Timeline.MeteorVisual - 0.1f, () =>
         {
             if (comets.Count + meteors.Count > 0)
@@ -330,9 +332,11 @@ public abstract class TopP6AlphaOmegaScenario(TopP6Start start) : IScenario
             into.Add(add);
     }
 
-    // A bot's limit break lands on time. A human's is seen as the gauge emptying in the window.
-    private void LimitBreakKills(PartyRole role, float from, float botAt, float until, List<SimEnemy> adds)
+    // A bot's limit break lands on time. A human's is seen as the gauge emptying in the window, or,
+    // until `deadline`, as that seat's own limit break resolving.
+    private void LimitBreakKills(PartyRole role, float from, float botAt, float until, float deadline, List<SimEnemy> adds)
     {
+        WatchOwnLimitBreak(from, deadline, role, () => Clear(adds));
         world.Events.Add(botAt, () =>
         {
             if (world.Party.Get(role) is not { } member || IsHuman(member)) return;
@@ -409,6 +413,28 @@ public abstract class TopP6AlphaOmegaScenario(TopP6Start start) : IScenario
             world.Events.Add(step, Poll);
         }
         world.Events.Add(from + 0.2f, Poll);
+    }
+
+    // Polls from `from` to `until` for a limit break that `role`, a human, brought to its end.
+    private void WatchOwnLimitBreak(float from, float until, PartyRole role, Action onUse)
+    {
+        const float step = 0.1f;
+        var seen = 0;
+        void Poll()
+        {
+            if (world.Events.Elapsed > until) return;
+            if (world.Party.LimitBreaksResolved != seen)
+            {
+                seen = world.Party.LimitBreaksResolved;
+                if (world.Party.LastLimitBreakRole == role && world.Party.Get(role) is { } member && IsHuman(member))
+                {
+                    onUse();
+                    return;
+                }
+            }
+            world.Events.Add(step, Poll);
+        }
+        world.Events.Add(from, () => { seen = world.Party.LimitBreaksResolved; Poll(); });
     }
 
     private static PartyRole Role(SimCharacter member) => member is ISimPartyMember pm ? pm.Role : PartyRole.CasterDps;
