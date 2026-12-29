@@ -82,5 +82,6 @@ public sealed class UmadZone : IZone
             new(WaymarkSlot.Three, new Vector3( 12, 0,  12)),
             new(WaymarkSlot.Four,  new Vector3(-12, 0,  12)),
         ]),
+        UmadJpWaymarks.Layout,
     ];
 }
