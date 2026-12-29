@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
 using static AnoMech.Scenarios.Umad.UmadConstants;
@@ -12,11 +13,12 @@ namespace AnoMech.Scenarios.Umad.P3BlackHole;
 
 public sealed class UmadP3BlackHoleAi(UmadP3BlackHoleAi.TetherOrder tetherOrder) : IScenarioAi<UmadP3BlackHoleState>
 {
-    public enum TetherOrder { DpsSupportAccretion, SupportDpsAccretion }
+    public enum TetherOrder { DpsSupportAccretion, SupportDpsAccretion, SelfMarked }
 
     public string Name => tetherOrder switch
     {
         TetherOrder.SupportDpsAccretion => "Black Hole: S>D>A",
+        TetherOrder.SelfMarked => "Black Hole: JP · yan (self-marked)",
         _ => "Black Hole: D>S>A",
     };
 
@@ -25,8 +27,82 @@ public sealed class UmadP3BlackHoleAi(UmadP3BlackHoleAi.TetherOrder tetherOrder)
     // Accretion seats (3 and 7) take the third tether either way.
     private static readonly int[] SupportsBeforeDps = [4, 5, 6, 3, 0, 1, 2, 7];
 
-    private int TetherSeat(int seat) =>
-        tetherOrder == TetherOrder.SupportDpsAccretion ? SupportsBeforeDps[seat] : seat;
+    private int TetherSeat(int seat) => tetherOrder switch
+    {
+        TetherOrder.SupportDpsAccretion => SupportsBeforeDps[seat],
+        TetherOrder.SelfMarked => selfMarkedSlot[seat],
+        _ => seat,
+    };
+
+    // ---- yan (ヤーン速報): self-marked ------------------------------------------------------------
+    // Everyone marks themselves by their line number, first come first served: first in line
+    // attack (/mk attack), second bind, third stop (ignore). attack1 takes Black Hole 1's line,
+    // then attack1-3 the next set, passing to bind1/bind2, bind1-3 the third, passing to
+    // stop1/stop2, and stop1/stop2 the last: the D>S>A seats' own choreography, so the marks only
+    // decide who sits where. In D>S>A seats: attack1-3 = 4, 0, 3; bind1-3 = 5, 1, 7; stop1-2 = 6, 2.
+    private static readonly (int[] Slots, Sign[] Signs, int[] Seats)[] MarkGroups =
+    [
+        ([0, 3, 4], [Sign.Attack1, Sign.Attack2, Sign.Attack3], [4, 0, 3]),
+        ([1, 5, 7], [Sign.Bind1, Sign.Bind2, Sign.Bind3], [5, 1, 7]),
+        ([2, 6], [Sign.Ignore1, Sign.Ignore2], [6, 2]),
+    ];
+
+    private const float MarksFrom = 9.0f;          // debuffs land at 8.37
+    private const float FirstPressLatest = 1.5f;
+    private const float GapBetweenPressesShortest = 0.3f;
+    private const float GapBetweenPressesLongest = 1.0f;
+    private const float MarksReadAt = 24.0f;       // first line grabbed at 26.2
+
+    // Which Roles slot sits in each D>S>A seat: dealt by the press order, then corrected from the
+    // signs actually worn just before the first line.
+    private readonly int[] selfMarkedSlot = [0, 1, 2, 3, 4, 5, 6, 7];
+
+    private void ScheduleSelfMarks()
+    {
+        // Seeded from the state the host sends, so a peer's replay deals the same order.
+        var rng = new Rng(state.Roles.List.Aggregate(17, (hash, role) => unchecked(hash * 31 + (int)role)));
+        var order = MarkGroups.Select(g => rng.Shuffle(g.Slots).ToArray()).ToArray();
+        for (var g = 0; g < MarkGroups.Length; g++)
+            for (var k = 0; k < order[g].Length; k++)
+                selfMarkedSlot[MarkGroups[g].Seats[k]] = order[g][k];
+
+        // The bots press their macros one after another; each takes its group's lowest free sign.
+        var presses = rng.Shuffle(Enumerable.Range(0, MarkGroups.Length)
+            .SelectMany(g => order[g].Select(slot => (Group: g, Slot: slot)))).ToList();
+        var at = MarksFrom + rng.NextSingle() * FirstPressLatest;
+        foreach (var (group, slot) in presses)
+        {
+            world.Events.Add(at, () =>
+            {
+                if (state.Roles.Get(slot) is not { } member || !member.IsAlive() || !world.Party.IsBotDriven(member)) return;
+                var signs = MarkGroups[group].Signs;
+                var free = signs.FirstOrDefault(s => world.Party.WearerOf(s) is null, signs[^1]);
+                world.Party.Mark(free, member);
+            });
+            at += GapBetweenPressesShortest + rng.NextSingle() * (GapBetweenPressesLongest - GapBetweenPressesShortest);
+        }
+        world.Events.Add(MarksReadAt, ReadSelfMarks);
+    }
+
+    // Whoever wears a group's sign takes that sign's seat; the rest keep the dealt order.
+    private void ReadSelfMarks()
+    {
+        foreach (var (slots, signs, seats) in MarkGroups)
+        {
+            var dealt = seats.Select(seat => selfMarkedSlot[seat]).ToList();
+            var placed = new int?[signs.Length];
+            for (var k = 0; k < signs.Length; k++)
+            {
+                if (world.Party.WearerOf(signs[k]) is not { } role) continue;
+                var slot = Array.IndexOf(state.Roles.List, role);
+                if (slots.Contains(slot) && !placed.Contains(slot)) placed[k] = slot;
+            }
+            var rest = new Queue<int>(dealt.Where(s => !placed.Contains(s)));
+            for (var k = 0; k < signs.Length; k++)
+                selfMarkedSlot[seats[k]] = placed[k] ?? rest.Dequeue();
+        }
+        AnoMech.Core.DiagnosticLog.Info($"[UmadP3BlackHoleAi] Self-marked seats (D>S>A seat -> slot): [{string.Join(",", selfMarkedSlot)}].");
+    }
 
     private UmadP3BlackHoleState state = null!;
     private SimWorld world = null!;
@@ -40,6 +116,7 @@ public sealed class UmadP3BlackHoleAi(UmadP3BlackHoleAi.TetherOrder tetherOrder)
         implosionChaos = null;
         implosionSpots = null;
         var ai = new AiManager(world);
+        if (tetherOrder == TetherOrder.SelfMarked) ScheduleSelfMarks();
 
         // Kept here so a peer's debug-bot replay gets it from the same Run.
         world.Events.Add(25.17f, () => state.ScenarioObjects.TetherSortFrom = state.KefkaPosition[0]);
