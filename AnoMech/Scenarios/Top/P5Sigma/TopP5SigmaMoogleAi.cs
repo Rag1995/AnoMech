@@ -42,8 +42,12 @@ public sealed class TopP5SigmaMoogleAi : TopP5SigmaAi
         var full = Enumerable.Range(0, 4).Where(i => i != state.FirstMissing / 2 && i != state.SecondMissing / 2).ToArray();
         var a = Pair(full[0]);
         var b = Pair(full[1]);
-        return [a[0], state.HalfPair(1).baiting, b[1], state.HalfPair(0).marked,
-            a[1], state.HalfPair(1).marked, b[0], state.HalfPair(0).baiting];
+        var missing = new[] { state.FirstMissing, state.SecondMissing }
+            .OrderBy(index => Array.IndexOf(LineupColumns, index / 2)).ToArray();
+        var west = missing[0];
+        var east = missing[1];
+        return [a[0], state.Order[east], b[1], state.Order[west ^ 1],
+            a[1], state.Order[east ^ 1], b[0], state.Order[west]];
     }
 
     protected override RoleList BuildMarkingsOrder(SimParty party)
