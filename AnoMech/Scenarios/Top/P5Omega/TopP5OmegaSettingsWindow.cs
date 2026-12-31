@@ -70,6 +70,8 @@ public sealed class TopP5OmegaSettingsWindow
         if (ImGui.RadioButton("Automarker##marks", v == MarkerMode.Auto)) Overrides.Markers = MarkerMode.Auto;
         ImGui.SameLine();
         if (ImGui.RadioButton("Mark by hand##marks", v == MarkerMode.Hand)) Overrides.Markers = MarkerMode.Hand;
+        ImGui.SameLine();
+        if (ImGui.RadioButton("Mark by hand (bind 1-2 + attack 1-4)##marks", v == MarkerMode.HandBind)) Overrides.Markers = MarkerMode.HandBind;
     }
 
     private void ResetFight()
