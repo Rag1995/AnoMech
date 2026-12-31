@@ -92,4 +92,31 @@ public sealed class TopP5OmegaJpAi : TopP5OmegaAi
                 [list[7]] = Sign.Attack4,
             };
     }
+
+    // The bind variant: bind1-2 on the monitor (or the tethers), attack1-2 on the distant world's
+    // two jumps the first time (the two picked for three or two Dynamis the second), attack3-4 on the
+    // near world's two. Priority as above; the same spots as the attack-only marks.
+    protected override Dictionary<PartyRole, Sign> HelloWorldBindMarkers(IReadOnlyList<PartyRole>? list, int round)
+    {
+        if (list == null) return [];
+        return round == 1
+            ? new Dictionary<PartyRole, Sign>
+            {
+                [list[2]] = Sign.Bind1,
+                [list[3]] = Sign.Bind2,
+                [list[4]] = Sign.Attack1,
+                [list[5]] = Sign.Attack2,
+                [list[6]] = Sign.Attack3,
+                [list[7]] = Sign.Attack4,
+            }
+            : new Dictionary<PartyRole, Sign>
+            {
+                [list[2]] = Sign.Bind1,
+                [list[3]] = Sign.Bind2,
+                [list[4]] = Sign.Attack1,
+                [list[7]] = Sign.Attack2,
+                [list[5]] = Sign.Attack3,
+                [list[6]] = Sign.Attack4,
+            };
+    }
 }

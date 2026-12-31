@@ -166,8 +166,14 @@ public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
     private RoleList? HandMarked(SimParty party, IReadOnlyList<PartyRole>? seats, int round)
     {
         if (seats == null) return null;
-        return HandPlacedSigns.Reorder(party, seats, HandPlacedSigns.Plan(HelloWorldMarkers(seats, round), seats), [seats[0], seats[1]]);
+        var signs = state.Markers == MarkerMode.HandBind ? HelloWorldBindMarkers(seats, round) : HelloWorldMarkers(seats, round);
+        return HandPlacedSigns.Reorder(party, seats, HandPlacedSigns.Plan(signs, seats), [seats[0], seats[1]]);
     }
+
+    // The signs for "Mark by hand (bind)": bind1-2 for the two seats on the monitor (or the
+    // tethers), attack1-4 for the rest. A strat without its own keeps its attack-only signs.
+    protected virtual Dictionary<PartyRole, Sign> HelloWorldBindMarkers(IReadOnlyList<PartyRole>? list, int round)
+        => HelloWorldMarkers(list, round);
 
     // The second Hello World's seats as the host dealt them: the two debuffed, the two tethers, the
     // four jumps. A strat can reorder within the groups.
